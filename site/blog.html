@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog — Dev to Hero</title>
+  <meta name="description" content="Behind the scenes of Dev to Hero: how the extension is built, what I learn along the way.">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/blog.css">
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="nav-logo">
+      <img src="/icon_full.png" alt="Dev to Hero">
+      Dev to Hero
+    </a>
+    <div class="nav-links">
+      <a href="/blog" class="active">Blog</a>
+      <a href="/guide">Guide</a>
+      <a href="/privacy">Privacy</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>Blog</h1>
+    <p class="intro">Behind the scenes of Dev to Hero: how it is built and what I learn along the way.</p>
+
+    <p id="message" class="message">Loading...</p>
+    <div id="posts"></div>
+  </div>
+
+  <footer>© 2026 Dev to Hero. All rights reserved.</footer>
+
+  <script src="/js/supabase.js"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/blog.js"></script>
+</body>
+</html>

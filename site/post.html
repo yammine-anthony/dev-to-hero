@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post — Dev to Hero</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/blog.css">
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="nav-logo">
+      <img src="/icon_full.png" alt="Dev to Hero">
+      Dev to Hero
+    </a>
+    <div class="nav-links">
+      <a href="/blog" class="active">Blog</a>
+      <a href="/guide">Guide</a>
+      <a href="/privacy">Privacy</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <p id="post-date" class="post-date"></p>
+    <h1 id="post-title">Loading...</h1>
+    <p id="message" class="message"></p>
+    <div id="post-content" class="post-content"></div>
+    <a href="/blog" class="back-link">← Back to the blog</a>
+  </div>
+
+  <footer>© 2026 Dev to Hero. All rights reserved.</footer>
+
+  <script src="/js/supabase.js"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/post.js"></script>
+</body>
+</html>

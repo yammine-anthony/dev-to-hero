@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — Dev to Hero</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root { --blue: #3a40a0; --dark: #0f1124; --white: #ffffff; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--dark); color: var(--white); }
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 48px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 20px;
+      color: var(--white); text-decoration: none;
+    }
+    .nav-back {
+      color: rgba(255,255,255,0.5); text-decoration: none; font-size: 14px;
+      transition: color .2s;
+    }
+    .nav-back:hover { color: white; }
+    .container { max-width: 740px; margin: 0 auto; padding: 80px 24px; }
+    h1 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 42px; margin-bottom: 12px; }
+    .date { color: rgba(255,255,255,0.4); font-size: 14px; margin-bottom: 56px; }
+    h2 { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 22px; margin: 48px 0 16px; color: #a5b4fc; }
+    p { color: rgba(255,255,255,0.65); line-height: 1.8; font-size: 16px; margin-bottom: 16px; }
+    ul { color: rgba(255,255,255,0.65); line-height: 1.8; font-size: 16px; padding-left: 20px; margin-bottom: 16px; }
+    ul li { margin-bottom: 8px; }
+    strong { color: white; }
+    a { color: #a5b4fc; }
+    .highlight {
+      background: rgba(58,64,160,0.2); border: 1px solid rgba(58,64,160,0.4);
+      border-radius: 12px; padding: 24px 28px; margin: 32px 0;
+    }
+    .highlight p { margin: 0; color: rgba(255,255,255,0.8); }
+    footer { border-top: 1px solid rgba(255,255,255,0.06); padding: 32px 48px; text-align: center; color: rgba(255,255,255,0.25); font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="nav-logo">Dev to Hero</a>
+    <a href="/" class="nav-back">← Back to home</a>
+  </nav>
+
+  <div class="container">
+    <h1>Privacy Policy</h1>
+    <p class="date">Last updated: November 16, 2026</p>
+
+    <div class="highlight">
+      <p><strong>Short version:</strong> The Dev to Hero extension stores all data locally in your browser. It collects nothing and sends nothing: your data never leaves your machine. This website also has a small blog (section 6): visitors are not tracked and need no account.</p>
+    </div>
+
+    <h2>1. What is Dev to Hero?</h2>
+    <p>Dev to Hero is a free Chrome browser extension that color-codes documentation pages (MDN Web Docs, javascript.info, DevDocs) by difficulty level to help developers learn more efficiently. This website presents the extension and hosts a small blog about the project. Sections 2 to 5 describe the extension; section 6 describes the website and the blog.</p>
+
+    <h2>2. Data we collect (extension)</h2>
+    <p><strong>The extension collects absolutely no personal data.</strong> Dev to Hero does not:</p>
+    <ul>
+      <li>Collect your name, email address, or any personally identifiable information</li>
+      <li>Track your browsing history or behavior</li>
+      <li>Send any data to external servers</li>
+      <li>Use analytics or tracking tools</li>
+      <li>Display advertisements</li>
+      <li>Require an account or login</li>
+    </ul>
+
+    <h2>3. Local storage only</h2>
+    <p>Dev to Hero uses Chrome's local storage API (<code>chrome.storage.local</code>) to save your preferences and learning progress on your own device. This includes:</p>
+    <ul>
+      <li>Your ON/OFF toggle preference</li>
+      <li>Focus mode setting</li>
+      <li>Prerequisites you have marked as mastered</li>
+      <li>Sections you have marked as read</li>
+      <li>Badge corrections you have voted on</li>
+    </ul>
+    <p>This data is stored <strong>only on your device</strong> and is never transmitted anywhere. You can clear it at any time by removing the extension or clearing Chrome's extension storage.</p>
+
+    <h2>4. Network requests</h2>
+    <p>The Dev to Hero extension makes <strong>zero network requests</strong>. It runs entirely offline using only the code bundled with it. No external APIs, no telemetry, no analytics endpoints.</p>
+
+    <h2>5. Permissions</h2>
+    <p>The extension requests the following Chrome permissions:</p>
+    <ul>
+      <li><strong>storage</strong> — to save your preferences locally on your device</li>
+      <li><strong>tabs</strong> — to read the current tab's URL so the popup can display the correct stats for the active page</li>
+      <li><strong>Host permissions</strong> for developer.mozilla.org, javascript.info, and devdocs.io — to inject the difficulty badges on those documentation pages only</li>
+    </ul>
+    <p>None of these permissions are used to collect, store, or transmit any personal information.</p>
+
+    <h2>6. Website and blog</h2>
+    <p>The website and its blog are separate from the extension. Installing or using the extension never involves them.</p>
+    <ul>
+      <li><strong>Visitors:</strong> reading the website or the blog needs no account. We use no analytics, no advertising and no tracking cookies.</li>
+      <li><strong>Blog content:</strong> the blog posts are stored in a Supabase database hosted in the EU (Ireland) and loaded by your browser when you open the blog.</li>
+      <li><strong>Accounts:</strong> there is no public sign-up. Only the site owner and authors invited by the owner have an account (email address, password managed by Supabase Auth, role, and the posts they write). Their session is kept in the browser's local storage.</li>
+      <li><strong>Third parties:</strong> the pages load fonts from Google Fonts, so Google receives your IP address when you open them. The site is hosted by Netlify, which keeps standard server logs.</li>
+    </ul>
+
+    <h2>7. Children's privacy</h2>
+    <p>Dev to Hero does not knowingly collect any information from children under the age of 13. The extension contains no mechanism to collect any personal data from anyone, and the website offers no sign-up to visitors.</p>
+
+    <h2>8. Changes to this policy</h2>
+    <p>If we ever update this privacy policy, we will update the "Last updated" date at the top of this page.</p>
+
+    <h2>9. Contact</h2>
+    <p>If you have any questions about this privacy policy, you can contact us at: <a href="mailto:contact@devtohero.com">contact@devtohero.com</a></p>
+  </div>
+
+  <footer>© 2026 Dev to Hero. All rights reserved.</footer>
+
+</body>
+</html>

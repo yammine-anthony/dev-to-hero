@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- page privée : on demande aux moteurs de recherche de ne pas l'indexer -->
+  <meta name="robots" content="noindex, nofollow">
+  <title>Blog admin — Dev to Hero</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/blog.css">
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="nav-logo">
+      <img src="/icon_full.png" alt="Dev to Hero">
+      Dev to Hero
+    </a>
+    <div class="nav-links">
+      <a href="/blog">Blog</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <h1>Blog admin</h1>
+
+    <!-- CONNEXION -->
+    <section id="login-section">
+      <p class="intro">Sign in to write posts. Accounts are created by the site owner.</p>
+      <form id="login-form">
+        <label for="email">Email</label>
+        <input type="email" id="email" required autocomplete="username">
+
+        <label for="password">Password</label>
+        <input type="password" id="password" required autocomplete="current-password">
+
+        <div class="form-actions">
+          <button type="submit" class="btn">Sign in</button>
+        </div>
+        <p id="login-error" class="error"></p>
+      </form>
+    </section>
+
+    <!-- ADMIN (caché tant qu'on n'est pas connecté) -->
+    <section id="admin-section" hidden>
+      <div class="admin-bar">
+        <span id="role-label" class="role-label"></span>
+        <div class="row-actions">
+          <button id="new-post-btn" class="btn">New post</button>
+          <button id="logout-btn" class="btn btn-secondary">Sign out</button>
+        </div>
+      </div>
+
+      <div id="posts-list"></div>
+
+      <!-- FORMULAIRE D'ARTICLE -->
+      <section id="editor-section" hidden>
+        <h2 id="editor-title" style="margin-top:48px">New post</h2>
+        <form id="post-form">
+          <label for="title">Title</label>
+          <input type="text" id="title" required>
+
+          <label for="slug">Slug (used in the URL)</label>
+          <input type="text" id="slug">
+          <p class="hint">Leave empty to generate it from the title.</p>
+
+          <label for="excerpt">Short summary</label>
+          <input type="text" id="excerpt">
+
+          <label for="content">Content</label>
+          <textarea id="content" required></textarea>
+          <p class="hint">Plain text. Leave a blank line between paragraphs.</p>
+
+          <div class="checkbox-line">
+            <input type="checkbox" id="published">
+            <label for="published">Published</label>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn">Save</button>
+            <button type="button" id="cancel-btn" class="btn btn-secondary">Cancel</button>
+          </div>
+          <p id="form-message" class="error"></p>
+        </form>
+      </section>
+    </section>
+  </div>
+
+  <footer>© 2026 Dev to Hero. All rights reserved.</footer>
+
+  <script src="/js/supabase.js"></script>
+  <script src="/js/supabase-client.js"></script>
+  <script src="/js/utils.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
