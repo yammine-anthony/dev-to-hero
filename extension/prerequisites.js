@@ -142,3 +142,19 @@ const JS_LEARNING_PATH = PREREQUISITES.filter((p) => p.rank <= 9);
 function prereqStorageKey(name) {
   return name.toLowerCase().replace(/\s+/g, '_');
 }
+
+// Ancien format de clé de DevDocs, sans la ponctuation (« spread__rest »).
+// Encore lu, pour ne pas perdre ce que l'utilisateur avait coché sur DevDocs.
+function legacyDevdocsKey(name) {
+  return prereqStorageKey(name).replace(/[^a-z0-9_]/g, '');
+}
+
+// État d'un prérequis pour l'utilisateur : 0 non vu, 1 abordé, 2 maîtrisé.
+// « mastered » est l'objet masteredPrereqs du stockage.
+function readPrereqState(mastered, name) {
+  let value = mastered[prereqStorageKey(name)];
+  if (value === undefined) value = mastered[legacyDevdocsKey(name)];
+  if (value === 2 || value === true) return 2; // true : ancien format, simple case cochée
+  if (value === 1) return 1;
+  return 0;
+}

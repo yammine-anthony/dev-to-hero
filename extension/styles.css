@@ -369,3 +369,32 @@
   font-size: 12px;
   color: #555;
 }
+
+/* ── Étoiles du badge (nombre de prérequis obligatoires) ── */
+.mdn-stars {
+  color: #dc2626;
+  font-weight: bold;
+  font-size: 11px;
+}
+
+/* ── Une pastille de prérequis et son lien ── */
+.prereq-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin: 2px 4px 2px 0;
+}
+
+.prereq-link {
+  font-size: 11px;
+  text-decoration: none;
+  opacity: 0.6;
+  cursor: pointer;
+  padding: 1px 3px;
+  border-radius: 4px;
+  transition: opacity .2s;
+}
+
+.prereq-link:hover {
+  opacity: 1;
+}
