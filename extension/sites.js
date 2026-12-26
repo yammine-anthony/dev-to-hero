@@ -28,14 +28,6 @@ const SITE_CONFIG = (() => {
       // fr.javascript.info charge son contenu plus tardivement que la version EN
       waitForContent: hostname.startsWith('fr.'),
     },
-    'react.dev': {
-      name:            'React',
-      articleSelector: 'article, main',
-      headingSelector: 'h2, h3',
-      getLang:         () => 'en',
-      showNextReading: false,
-      waitForContent:  true,
-    },
     'devdocs.io': {
       name:            'DevDocs',
       articleSelector: '._page',
