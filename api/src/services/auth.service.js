@@ -30,7 +30,8 @@ export async function hashPassword(password) {
 
 export async function authenticate(email, password) {
   const user = await usersModel.findByEmailWithHash(email);
-  const passwordOk = await bcrypt.compare(password, user?.password_hash ?? DUMMY_HASH);
+  const hash = user ? user.password_hash : DUMMY_HASH;
+  const passwordOk = await bcrypt.compare(password, hash);
 
   if (!user || !passwordOk) {
     throw AppError.unauthorized(INVALID_CREDENTIALS);

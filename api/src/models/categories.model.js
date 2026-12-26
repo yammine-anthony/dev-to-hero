@@ -10,7 +10,7 @@ export async function listAll() {
 // Combien des identifiants fournis existent réellement.
 export async function countExisting(ids, db = pool) {
   const { rows } = await db.query(
-    'select count(*) as n from categories where id = any($1::bigint[])',
+    'select count(*) as n from categories where id = any($1)',
     [ids],
   );
   return rows[0].n;

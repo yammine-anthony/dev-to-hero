@@ -7,7 +7,8 @@ import * as usersModel from '../models/users.model.js';
 export const AUTH_COOKIE = 'dth_session';
 
 export async function requireAuth(req, res, next) {
-  const token = req.cookies?.[AUTH_COOKIE];
+  // req.cookies est rempli par cookie-parser (voir app.js).
+  const token = req.cookies[AUTH_COOKIE];
   if (!token) throw AppError.unauthorized();
 
   const userId = authService.verifyToken(token);

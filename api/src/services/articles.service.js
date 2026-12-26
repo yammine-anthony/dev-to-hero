@@ -65,19 +65,19 @@ export async function update(user, id, changes) {
   const article = await getForManagement(user, id);
   if (!policy.canEdit(user, article)) {
     deny(user, article, 'edit');
-    const reasons = {
-      RELECTURE: 'Seul un brouillon peut être modifié. Retirez-le de la relecture pour le modifier.',
-      PUBLIE: 'Un article publié ne peut être modifié que par un administrateur.',
-    };
-    throw AppError.forbidden(reasons[article.status] ?? 'Action non autorisée');
+    if (article.status === 'RELECTURE') {
+      throw AppError.forbidden('Seul un brouillon peut être modifié. Retirez-le de la relecture pour le modifier.');
+    }
+    throw AppError.forbidden('Un article publié ne peut être modifié que par un administrateur.');
   }
 
+  // Les champs absents de la requête gardent leur valeur actuelle : on part
+  // de l'article et on écrase avec ce qui a été envoyé. Un chapô envoyé à
+  // null est donc bien effacé.
+  const updated = { ...article, ...changes };
+
   await withTransaction(async (db) => {
-    await articlesModel.updateContent(
-      id,
-      { ...changes, excerptProvided: Object.hasOwn(changes, 'excerpt') },
-      db,
-    );
+    await articlesModel.updateContent(id, updated, db);
     if (changes.categoryIds) {
       await assertCategoriesExist(changes.categoryIds, db);
       await articlesModel.replaceCategories(id, changes.categoryIds, db);
@@ -93,14 +93,18 @@ export async function changeStatus(user, id, targetStatus) {
 
   if (!policy.canChangeStatus(user, article, targetStatus)) {
     deny(user, article, `status:${article.status}->${targetStatus}`);
-    throw AppError.forbidden(
-      targetStatus === 'PUBLIE' && user.role !== 'ADMIN'
-        ? 'Seul un administrateur peut publier un article'
-        : `Passage de ${article.status} à ${targetStatus} non autorisé`,
-    );
+    if (targetStatus === 'PUBLIE' && user.role !== 'ADMIN') {
+      throw AppError.forbidden('Seul un administrateur peut publier un article');
+    }
+    throw AppError.forbidden(`Passage de ${article.status} à ${targetStatus} non autorisé`);
   }
 
-  await articlesModel.updateStatus(id, targetStatus);
+  // Publier pose la date du jour ; tout autre statut efface la date (la base
+  // refuse un article non publié qui aurait une date de publication).
+  let publishedAt = null;
+  if (targetStatus === 'PUBLIE') publishedAt = new Date();
+
+  await articlesModel.updateStatus(id, targetStatus, publishedAt);
   logger.info('articles.status_changed', {
     articleId: id, userId: user.id, from: article.status, to: targetStatus,
   });
@@ -133,9 +137,12 @@ async function assertCategoriesExist(categoryIds, db) {
 
 async function uniqueSlug(title, db) {
   const base = slugify(title);
+  // « mon-titre », puis « mon-titre-2 », « mon-titre-3 »… jusqu'à en trouver un libre.
   let candidate = base;
-  for (let n = 2; await articlesModel.slugExists(candidate, db); n += 1) {
+  let n = 2;
+  while (await articlesModel.slugExists(candidate, db)) {
     candidate = `${base}-${n}`;
+    n += 1;
   }
   return candidate;
 }
