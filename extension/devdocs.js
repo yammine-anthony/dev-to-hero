@@ -183,8 +183,7 @@ async function applyBadges() {
     const title    = heading.textContent.trim();
     const titleKey = title.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
 
-    const titleNorm = (title || '').normalize('NFD')
-      .replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+    const titleNorm = normalizeText(title);
     const SKIP_PATTERNS = [
       'aidez a ameliorer', 'help improve', 'was this page',
       'voir aussi', 'see also', 'specifications', 'browser compatibility',
@@ -194,21 +193,13 @@ async function applyBadges() {
 
     let level, prerequisite;
 
-    // Normalisation cohérente : retire accents + ponctuation, lowercase
-    const normalize = s => s.normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9 ]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
     // ── Priorité : données MDN depuis PAGE_MAPPINGS ──
     if (mdnSections && mdnSections.sections) {
-      const sectionKey = normalize(title);
+      const sectionKey = normalizeText(title);
 
       // Cherche la section correspondante avec normalisation symétrique
       const sectionData = Object.entries(mdnSections.sections).find(([k]) => {
-        const kNorm = normalize(k);
+        const kNorm = normalizeText(k);
         return kNorm === sectionKey
           || kNorm.includes(sectionKey)
           || sectionKey.includes(kNorm);

@@ -277,7 +277,8 @@ async function _dthRun() {
     // Sur les pages Reference : on exclut les H2 de navigation (constructor, instance methods, etc.)
     // Sur les pages Guide : ces H2 sont du vrai contenu pédagogique, on ne les exclut PAS
     if (heading.tagName === 'H2') {
-      const titleNormCheck = title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      // Ponctuation gardée : « méthodes d'instance » ne correspond pas à « methodes d instance ».
+      const titleNormCheck = removeAccents(title);
       const isReferencePageCtx = window.location.pathname.includes('/Reference/');
       const EXCLUDED_H2S_REFERENCE = [
         // EN
@@ -318,10 +319,8 @@ async function _dthRun() {
 
 
     // Filtre par ID MDN — toutes les sections structurelles standard ont des IDs connus
-    // Normaliser l'ID aussi (MDN FR utilise des IDs avec accents)
-    const normalizeId = s => (s || '').normalize('NFD')
-      .replace(/[̀-ͯ]/g, '').toLowerCase();
-    const headingIdNorm = normalizeId(heading.id || '');
+    // Les ID de MDN en français contiennent des accents : on les retire.
+    const headingIdNorm = removeAccents(heading.id);
 
     const SKIP_IDS = [
       // Sections structurelles MDN standard EN
@@ -345,14 +344,7 @@ async function _dthRun() {
     if (SKIP_IDS.some(id => headingIdNorm === id || headingIdNorm.startsWith(id))) return;
 
     // Filtre par texte en backup
-    const titleNorm = (title || '')
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/[ ]/g, ' ')
-      .toLowerCase()
-      .replace(/[^a-z0-9 ]/g, ' ')
-      .replace(/ +/g, ' ')
-      .trim();
+    const titleNorm = normalizeText(title);
 
     // Exclure les H3 qui sont de simples labels d'exemples sans valeur pédagogique
     if (/^example\s*\d*$/.test(titleNorm) ||
@@ -401,9 +393,7 @@ async function _dthRun() {
       'constructeur', 'méthodes statiques', 'méthodes des instances',
       'propriétés des instances', 'propriétés statiques', 'voir aussi', 'résumé',
     ];
-    if (SKIP_EXACT.some(p =>
-      p.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/ +/g, ' ').trim() === titleNorm
-    )) return;
+    if (SKIP_EXACT.some(p => normalizeText(p) === titleNorm)) return;
     if (SKIP_PATTERNS.some(p => titleNorm.includes(p))) return;
 
     // Sur les pages Learn, les sections d'exercice n'ont pas de badge
