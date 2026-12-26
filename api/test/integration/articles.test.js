@@ -171,6 +171,39 @@ describe("droits de l'auteur sur son article", () => {
   });
 });
 
+describe('modification et publication : les données enregistrées', () => {
+  test('un champ absent de la requête garde sa valeur', async () => {
+    const article = await draft(auteur, { excerpt: 'Chapô initial' });
+    const res = await auteur.patch(`/manage/articles/${article.id}`).send({ title: 'Nouveau titre' });
+    assert.equal(res.body.title, 'Nouveau titre');
+    assert.equal(res.body.excerpt, 'Chapô initial');
+    assert.equal(res.body.content, 'Contenu');
+  });
+
+  test('un chapô envoyé à null est effacé', async () => {
+    const article = await draft(auteur, { excerpt: 'À effacer' });
+    const res = await auteur.patch(`/manage/articles/${article.id}`).send({ excerpt: null });
+    assert.equal(res.status, 200);
+    assert.equal(res.body.excerpt, null);
+  });
+
+  test('les catégories sont remplacées, pas ajoutées', async () => {
+    const article = await draft(auteur, { categoryIds: [categories.js.id] });
+    const res = await auteur.patch(`/manage/articles/${article.id}`).send({ categoryIds: [categories.rec.id] });
+    assert.deepEqual(res.body.categories.map((c) => c.slug), ['reconversion']);
+  });
+
+  test('publier pose la date, dépublier l’efface, republier la repose', async () => {
+    const article = await published();
+    const first = (await admin.get(`/manage/articles/${article.id}`)).body.published_at;
+    assert.ok(first);
+    const unpublished = await setStatus(admin, article.id, 'BROUILLON');
+    assert.equal(unpublished.body.published_at, null);
+    const again = await setStatus(admin, article.id, 'PUBLIE');
+    assert.ok(again.body.published_at);
+  });
+});
+
 describe("cloisonnement : l'article d'un autre auteur", () => {
   // 404 plutôt que 403 : on ne révèle même pas que l'article existe.
   test('lecture, modification, soumission et suppression : 404', async () => {
