@@ -9,8 +9,10 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Publiée sur 5433 (5432 est souvent pris par un PostgreSQL installé en local)
+    # et seulement sur 127.0.0.1 : la base n'est pas joignable depuis le réseau.
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:

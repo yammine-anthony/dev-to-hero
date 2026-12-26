@@ -5,7 +5,7 @@ import { ZodError } from 'zod';
 import { AppError } from '../errors/AppError.js';
 import { logger } from '../utils/logger.js';
 
-// eslint-disable-next-line no-unused-vars
+// Express reconnaît un gestionnaire d’erreurs à ses 4 paramètres : next doit rester.
 export function errorHandler(err, req, res, next) {
   // Données invalides : on dit au client quoi corriger.
   if (err instanceof ZodError) {

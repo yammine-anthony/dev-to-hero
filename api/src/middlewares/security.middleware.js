@@ -24,9 +24,12 @@ export const loginRateLimit = rateLimit({
 // requête préalable CORS que l'API refuse.
 export function requireJsonForWrites(req, res, next) {
   const writes = ['POST', 'PUT', 'PATCH', 'DELETE'];
-  // req.is() renvoie null quand la requête n'a pas de corps (ex. : déconnexion),
-  // et false quand elle a un corps d'un autre type : seul ce cas est refusé.
-  if (writes.includes(req.method) && req.is('application/json') === false) {
+  // Une requête sans corps (ex. : déconnexion) n'a rien à vérifier. Attention :
+  // fetch() dans le navigateur envoie « Content-Length: 0 », qu'Express compte
+  // comme un corps. On regarde donc la taille annoncée, pas seulement l'en-tête.
+  const hasBody =
+    req.headers['transfer-encoding'] !== undefined || Number(req.headers['content-length']) > 0;
+  if (writes.includes(req.method) && hasBody && !req.is('application/json')) {
     throw new AppError(415, 'Le corps de la requête doit être en JSON');
   }
   next();
