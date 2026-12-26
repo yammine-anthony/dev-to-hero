@@ -560,7 +560,7 @@ async function applyBadges() {
   const estimatedMin  = Math.max(1, Math.round(totalSections * 1.5));
 
   // Supprimer une éventuelle bannière existante
-  document.querySelectorAll('#mdn-banner, .mdn-next-reading').forEach(el => el.remove());
+  document.querySelectorAll('#mdn-banner').forEach(el => el.remove());
 
   const banner = document.createElement('div');
   banner.id        = 'mdn-banner';
@@ -693,6 +693,9 @@ async function applyBadges() {
     const fullUrl = nextSuggestion.path.startsWith('http')
       ? nextSuggestion.path
       : `https://devdocs.io${nextSuggestion.path}`;
+    // Retirée ici, juste avant l'ajout, et pas au début : applyBadges peut tourner
+    // deux fois en parallèle (await plus haut), ce qui créait deux suggestions.
+    document.querySelectorAll('.mdn-next-reading').forEach(el => el.remove());
     const nextEl = document.createElement('div');
     nextEl.className = 'mdn-next-reading';
     nextEl.innerHTML = `
