@@ -1,19 +1,23 @@
 // ═══════════════════════════════════════════════════════════════════
-//  Dev to Hero — Fonctions de mapping (NE PAS RÉGÉNÉRER)
-//  Les données sont dans page-data.js
+//  Dev to Hero — Lecture des données (page-data.js)
 // ═══════════════════════════════════════════════════════════════════
+//
+// page-data.js est généré à l'avance par les scripts Node : pour chaque page
+// de MDN, la liste de ses sections et de leurs prérequis. Ce fichier sait :
+// - calculer le niveau d'une section à partir de ses prérequis (computeLevel) ;
+// - retrouver la page qui correspond à une adresse (findPage) ;
+// - retrouver une section d'après son titre, même en français (lookupMapping).
 
-// Décoder un tableau de prérequis (IDs ou noms, ou mélange)
-function decodePrereqArr(arr) {
-  if (!arr || arr.length === 0) return [];
-  return arr.map(decodePrereq);
-}
-
+// Le niveau dépend du prérequis obligatoire le plus difficile.
+// Les numéros (ex. 33) et les noms (ex. « Promises ») sont acceptés ; un
+// prérequis inconnu compte comme le plus simple (rang 1).
 function computeLevel(mandatory) {
   if (!mandatory || mandatory.length === 0) return 'beginner';
-  // Accepte IDs numériques ou noms strings (compatibilité transition)
-  const decoded = decodePrereqArr(mandatory);
-  const maxRank = Math.max(...decoded.map(prereqRank));
+  const ranks = mandatory.map((p) => {
+    const prereq = findPrerequisite(decodePrereq(p));
+    return prereq ? prereq.rank : 1;
+  });
+  const maxRank = Math.max(...ranks);
 
   // Rangs React (201-206) : 201-204 → intermédiaire | 205-206 → avancé
   if (maxRank >= 200) {
@@ -153,80 +157,67 @@ function matchFrTitle(frTitle, enKeys) {
 }
 
 // PAGE_MAPPINGS est défini dans page-data.js (chargé avant ce fichier)
-function lookupMapping(url, sectionTitle) {
-  let pageData = null;
-  // Normaliser l'URL MDN : retirer préfixe langue + /Reference/Properties/ pour CSS
-  // ex: /en-US/docs/Web/CSS/Reference/Properties/flex-direction → /docs/Web/CSS/flex-direction
-  const urlNorm = url
+// Ramène une adresse MDN au format des clés de page-data.js : sans la langue,
+// et avec l'ancien format des adresses CSS.
+// « /fr/docs/Web/CSS/Reference/Properties/flex-direction » → « /docs/Web/CSS/flex-direction »
+function normalizeMdnUrl(url) {
+  return url
     .replace(/^\/[a-z]{2}(-[A-Z]{2})?\//, '/')
     .replace(/\/docs\/Web\/CSS\/Reference\/Properties\//i, '/docs/Web/CSS/')
     .replace(/\/docs\/Web\/CSS\/Reference\//i, '/docs/Web/CSS/')
-    // Guides CSS : /docs/Web/CSS/Guides/flexible_box_layout → /docs/Web/CSS/CSS_flexible_box_layout
-    .replace(/\/docs\/Web\/CSS\/Guides\/([^/]+)/i, (_, name) =>
-      '/docs/Web/CSS/CSS_' + name.toLowerCase()
-    );
-  const urlLower = urlNorm.toLowerCase();
+    .replace(/\/docs\/Web\/CSS\/Guides\/([^/]+)/i, (match, name) => '/docs/Web/CSS/CSS_' + name.toLowerCase());
+}
 
-  let bestMatch = null;
-  let bestMatchLength = 0;
+// Données de la page qui correspond à l'adresse, ou null.
+// Si plusieurs pages correspondent (« Array » et « Array/map »), on garde la
+// plus précise, c'est-à-dire la plus longue.
+function findPage(url) {
+  const normalized = normalizeMdnUrl(url);
+  const lower = normalized.toLowerCase();
+  let best = null;
+  let bestLength = 0;
+
   for (const [path, data] of Object.entries(PAGE_MAPPINGS)) {
-    const pathLower = path.toLowerCase();
-    const idx = urlLower.indexOf(pathLower);
-    if (idx !== -1) {
-      const nextChar = urlNorm[idx + path.length];
-      if (nextChar === undefined || nextChar === '/' || nextChar === '?' || nextChar === '#') {
-        if (path.length > bestMatchLength) {
-          bestMatch = data;
-          bestMatchLength = path.length;
-        }
-      }
+    const index = lower.indexOf(path.toLowerCase());
+    if (index === -1) continue;
+    // La clé doit s'arrêter sur une fin de segment : « Array » ne doit pas
+    // correspondre à « ArrayBuffer ».
+    const nextChar = normalized[index + path.length];
+    const endsSegment = nextChar === undefined || nextChar === '/' || nextChar === '?' || nextChar === '#';
+    if (endsSegment && path.length > bestLength) {
+      best = data;
+      bestLength = path.length;
     }
   }
-  pageData = bestMatch;
+  return best;
+}
 
-  if (!pageData) {
-    return undefined;
-  }
+// Une section des données, avec des noms de prérequis lisibles et son niveau.
+// « force » permet d'imposer un niveau à la main dans les données.
+function sectionResult(section) {
+  const m = section.prereqs.m.map(decodePrereq);
+  const o = section.prereqs.o.map(decodePrereq);
+  return { ...section, prereqs: { m, o }, level: section.force || computeLevel(m) };
+}
 
-  const titleNorm = normalizeText(sectionTitle);
+// Données d'une section. Renvoie undefined si la page est inconnue.
+// Ordre de recherche : titre exact, puis traduction du titre français, puis
+// section « description », puis première section de la page.
+function lookupMapping(url, sectionTitle) {
+  const pageData = findPage(url);
+  if (!pageData) return undefined;
 
-  for (const [key, mapping] of Object.entries(pageData.sections)) {
-    if (normalizeText(key) === titleNorm) {
-      // Décoder les IDs → noms pour que content.js reçoive toujours des strings
-      const decodedM = decodePrereqArr(mapping.prereqs.m);
-      const decodedO = decodePrereqArr(mapping.prereqs.o);
-      const level = mapping.force || computeLevel(decodedM);
-      return { ...mapping, prereqs: { m: decodedM, o: decodedO }, level };
-    }
-  }
+  const sections = pageData.sections;
+  const wanted = normalizeText(sectionTitle);
+  const exactKey = Object.keys(sections).find((key) => normalizeText(key) === wanted);
+  if (exactKey) return sectionResult(sections[exactKey]);
 
-  // Matching FR→EN : si l'URL est une page MDN française et qu'aucune section
-  // n'a matché directement, tenter une correspondance via dictionnaire
   if (url.includes('/fr/')) {
-    const enKeys = Object.keys(pageData.sections);
-    const matchedKey = matchFrTitle(sectionTitle, enKeys);
-    if (matchedKey && pageData.sections[matchedKey]) {
-      const m = pageData.sections[matchedKey];
-      const decodedM = decodePrereqArr(m.prereqs.m);
-      const decodedO = decodePrereqArr(m.prereqs.o);
-      const level = m.force || computeLevel(decodedM);
-      return { ...m, prereqs: { m: decodedM, o: decodedO }, level };
-    }
+    const translatedKey = matchFrTitle(sectionTitle, Object.keys(sections));
+    if (translatedKey) return sectionResult(sections[translatedKey]);
   }
 
-  // Fallback CSS/HTML : si aucune section ne matche, utiliser 'description'
-  // ou à défaut la première section disponible
-  const fallbackKey = pageData.sections['description']
-    ? 'description'
-    : Object.keys(pageData.sections)[0];
-
-  if (fallbackKey) {
-    const fallbackMapping = pageData.sections[fallbackKey];
-    const decodedM = decodePrereqArr(fallbackMapping.prereqs.m);
-    const decodedO = decodePrereqArr(fallbackMapping.prereqs.o);
-    const level = fallbackMapping.force || computeLevel(decodedM);
-    return { ...fallbackMapping, prereqs: { m: decodedM, o: decodedO }, level };
-  }
-
+  const fallbackKey = sections.description ? 'description' : Object.keys(sections)[0];
+  if (fallbackKey) return sectionResult(sections[fallbackKey]);
   return null;
 }
