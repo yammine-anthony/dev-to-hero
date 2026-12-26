@@ -11,12 +11,12 @@ export async function findByEmailWithHash(email) {
     `select ${PUBLIC_COLUMNS}, password_hash from users where lower(email) = lower($1)`,
     [email],
   );
-  return rows[0] ?? null;
+  return rows[0] || null;
 }
 
 export async function findById(id) {
   const { rows } = await pool.query(`select ${PUBLIC_COLUMNS} from users where id = $1`, [id]);
-  return rows[0] ?? null;
+  return rows[0] || null;
 }
 
 export async function create({ email, pseudo, passwordHash, role }) {

@@ -43,8 +43,9 @@ export function canEdit(user, article) {
 
 export function canChangeStatus(user, article, targetStatus) {
   if (!isAdmin(user) && !isOwner(user, article)) return false;
-  const allowed = TRANSITIONS[user.role]?.[article.status] ?? [];
-  return allowed.includes(targetStatus);
+  const transitionsOfRole = TRANSITIONS[user.role];
+  if (!transitionsOfRole) return false; // rôle inconnu : aucun droit
+  return transitionsOfRole[article.status].includes(targetStatus);
 }
 
 export function canDelete(user, article) {

@@ -4,7 +4,8 @@
 
 export function validateBody(schema) {
   return (req, res, next) => {
-    req.body = schema.parse(req.body ?? {});
+    // Une requête sans corps arrive avec req.body undefined.
+    req.body = schema.parse(req.body || {});
     next();
   };
 }
@@ -13,14 +14,16 @@ export function validateBody(schema) {
 // les valeurs validées sont rangées dans req.valid.
 export function validateParams(schema) {
   return (req, res, next) => {
-    req.valid = { ...req.valid, params: schema.parse(req.params) };
+    if (!req.valid) req.valid = {};
+    req.valid.params = schema.parse(req.params);
     next();
   };
 }
 
 export function validateQuery(schema) {
   return (req, res, next) => {
-    req.valid = { ...req.valid, query: schema.parse(req.query) };
+    if (!req.valid) req.valid = {};
+    req.valid.query = schema.parse(req.query);
     next();
   };
 }
