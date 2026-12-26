@@ -1,0 +1,89 @@
+# Intégration continue : à chaque push et à chaque pull request vers main,
+# l'API est analysée (lint), testée sur une vraie base PostgreSQL, puis ses
+# dépendances sont auditées. Les tests de l'extension tournent en parallèle.
+# Une PR ne peut être fusionnée que si ces deux jobs sont verts.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Le pipeline lit le code, il n'a besoin d'aucun autre droit.
+permissions:
+  contents: read
+
+# Un nouveau push sur la même branche annule le pipeline précédent.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api:
+    name: API (lint, tests, audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: api
+
+    # Base PostgreSQL jetable, de la même version qu'en production.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: devtohero_test
+          POSTGRES_USER: devtohero
+          POSTGRES_PASSWORD: devtohero
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U devtohero -d devtohero_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgres://devtohero:devtohero@localhost:5432/devtohero_test
+      CORS_ORIGIN: http://localhost:5500
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      # Secret de signature tiré au hasard à chaque exécution : aucun secret
+      # réel n'est stocké dans le dépôt ni dans GitHub.
+      - name: Générer un secret JWT de test
+        run: echo "JWT_SECRET=$(openssl rand -base64 48)" >> "$GITHUB_ENV"
+
+      - name: Installer les dépendances
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests unitaires et d'intégration
+        run: npm test
+
+      - name: Audit des dépendances
+        run: npm audit --audit-level=high
+
+  extension:
+    name: Extension (tests du classifieur)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: node --test "extension/test/*.test.mjs"
