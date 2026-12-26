@@ -40,7 +40,6 @@
       "js": [
         "page-data.js",
         "mappings.js",
-        "classifier.js",
         "sites.js",
         "content.js"
       ],
@@ -55,7 +54,6 @@
       "js": [
         "page-data.js",
         "mappings.js",
-        "classifier.js",
         "sites.js",
         "content.js"
       ],
@@ -70,7 +68,6 @@
       "js": [
         "page-data.js",
         "mappings.js",
-        "classifier.js",
         "devdocs.js"
       ],
       "css": [

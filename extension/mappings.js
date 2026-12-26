@@ -101,11 +101,6 @@ const PREREQ_IDS = {
   70: 'Filter & Blend Modes',
 };
 
-// Table inverse : nom → ID (pour le script Python de fetch)
-const PREREQ_NAMES = Object.fromEntries(
-  Object.entries(PREREQ_IDS).map(([k, v]) => [v, parseInt(k)])
-);
-
 // Décoder un prérequis : ID numérique → nom | nom string → inchangé
 function decodePrereq(p) {
   return typeof p === 'number' ? (PREREQ_IDS[p] || String(p)) : p;
@@ -399,8 +394,6 @@ function matchFrTitle(frTitle, enKeys) {
   return bestScore >= 1 ? bestKey : null;
 }
 
-const DTH_DEBUG = false;
-
 // PAGE_MAPPINGS est défini dans page-data.js (chargé avant ce fichier)
 function lookupMapping(url, sectionTitle) {
   let pageData = null;
@@ -434,23 +427,10 @@ function lookupMapping(url, sectionTitle) {
   pageData = bestMatch;
 
   if (!pageData) {
-    if (DTH_DEBUG) console.log(`[DTH] Page inconnue : ${url}`);
     return undefined;
   }
 
   const titleNorm = _normalizeTitle(sectionTitle);
-
-  if (DTH_DEBUG) {
-    const isMatch = Object.keys(pageData.sections).map(_normalizeTitle).includes(titleNorm);
-    console.log(`%c[DTH] ${isMatch ? '✓ MATCH' : '✗ NO MATCH'} | reçu: "${titleNorm}"`,
-      isMatch ? 'color:green;font-weight:bold' : 'color:red');
-    if (!isMatch) {
-      const close = Object.keys(pageData.sections).map(k => _normalizeTitle(k))
-        .filter(n => n.includes(titleNorm) || titleNorm.includes(n) || Math.abs(n.length - titleNorm.length) <= 5);
-      console.log('     Clés proches :', close.length ? close.join(', ') :
-        Object.keys(pageData.sections).map(_normalizeTitle).join(' | '));
-    }
-  }
 
   for (const [key, mapping] of Object.entries(pageData.sections)) {
     if (_normalizeTitle(key) === titleNorm) {
@@ -472,7 +452,6 @@ function lookupMapping(url, sectionTitle) {
       const decodedM = decodePrereqArr(m.prereqs.m);
       const decodedO = decodePrereqArr(m.prereqs.o);
       const level = m.force || computeLevel(decodedM);
-      if (DTH_DEBUG) console.log(`[DTH] 🇫🇷 FR match : "${sectionTitle}" → "${matchedKey}"`);
       return { ...m, prereqs: { m: decodedM, o: decodedO }, level };
     }
   }
@@ -492,9 +471,4 @@ function lookupMapping(url, sectionTitle) {
   }
 
   return null;
-}
-
-function isPageMapped(url) {
-  const urlLower = url.toLowerCase();
-  return Object.keys(PAGE_MAPPINGS).some(p => urlLower.includes(p.toLowerCase()));
 }
