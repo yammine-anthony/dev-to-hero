@@ -3,254 +3,17 @@
 //  Les données sont dans page-data.js
 // ═══════════════════════════════════════════════════════════════════
 
-// ── Table de compression : ID numérique → nom de prérequis ─────────
-// page-data.js stocke des IDs (ex: 29) au lieu des noms complets
-// ("Higher Order Functions") pour réduire le poids du fichier.
-const PREREQ_IDS = {
-  1:  'Variables',
-  2:  'Primitive Types',
-  3:  'Operators',
-  4:  'Conditions',
-  5:  'Arrays',
-  6:  'Basic Objects',
-  7:  'Number',
-  8:  'Math',
-  9:  'Template Literals',
-  10: 'Type Coercion',
-  11: 'Loops',
-  12: 'Functions',
-  13: 'Date',
-  14: 'String Methods',
-  15: 'Array Methods Basic',
-  16: 'Spread / Rest',
-  17: 'JSON',
-  18: 'BigInt',
-  19: 'Map',
-  20: 'Set',
-  21: 'this',
-  22: 'Scope',
-  23: 'Destructuring',
-  24: 'Error Handling',
-  25: 'DOM & Events',
-  26: 'Intl',
-  27: 'Callbacks',
-  28: 'Closures',
-  29: 'Higher Order Functions',
-  30: 'Array Methods Advanced',
-  31: 'Modules',
-  32: 'Classes',
-  33: 'Promises',
-  34: 'async / await',
-  35: 'Prototypes',
-  36: 'Regular Expressions',
-  37: 'Recursion',
-  38: 'Iterators',
-  39: 'Generators',
-  40: 'Symbols',
-  41: 'Event Loop',
-  42: 'Proxy / Reflect',
-  43: 'WeakMap / WeakSet',
-  44: 'Memory Management',
-  45: 'Advanced OOP',
-  46: 'Atomics',
-  47: 'ArrayBuffer',
-  48: 'SharedArrayBuffer',
-  49: 'FinalizationRegistry',
-  50: 'DisposableStack',
-
-  // ── CSS (51-70) ──────────────────────────────────────────────
-  // ── React (71-87) ────────────────────────────────────────────
-  71: 'JSX',
-  72: 'Components',
-  73: 'Props',
-  74: 'Events',
-  75: 'State',
-  76: 'Lists & Keys',
-  77: 'Conditional Rendering',
-  78: 'Refs',
-  79: 'Hooks',
-  80: 'Context',
-  81: 'Reducers',
-  82: 'Effects',
-  83: 'Custom Hooks',
-  84: 'Performance',
-  85: 'Suspense',
-  86: 'Portals',
-  87: 'Transitions (React)',      // distinct de CSS 'Transitions' (ID 63)
-
-  // ── CSS (51-70) ──────────────────────────────────────────────
-  51: 'Selectors',
-  52: 'Box Model',
-  53: 'Colors & Units',
-  54: 'Typography',
-  55: 'Display',
-  56: 'Positioning',
-  57: 'Backgrounds',
-  58: 'Borders',
-  59: 'Flexbox',
-  60: 'Grid',
-  61: 'Media Queries',
-  62: 'Custom Properties',
-  63: 'Transitions',
-  64: 'Animations',
-  65: 'Transforms',
-  66: 'Pseudo-classes & Pseudo-elements',
-  67: 'CSS Functions',
-  68: 'Cascade & Specificity',
-  69: 'At-rules',
-  70: 'Filter & Blend Modes',
-};
-
-// Décoder un prérequis : ID numérique → nom | nom string → inchangé
-function decodePrereq(p) {
-  return typeof p === 'number' ? (PREREQ_IDS[p] || String(p)) : p;
-}
-
 // Décoder un tableau de prérequis (IDs ou noms, ou mélange)
 function decodePrereqArr(arr) {
   if (!arr || arr.length === 0) return [];
   return arr.map(decodePrereq);
 }
 
-const PREREQ_RANKS = {
-  // ── Rang 1 — Débutant fondamental ────────────────────────────
-  'Primitive Types':          1,
-  'Variables':                1,
-
-  // ── Rang 2 — Débutant core ───────────────────────────────────
-  'Operators':                2,
-  'Conditions':               2,
-  'Arrays':                   2,
-  'Basic Objects':            2,
-  'Number':                   2,
-  'Math':                     2,
-
-  // ── Rang 3 — Débutant pratique ───────────────────────────────
-  'Template Literals':        3,
-  'Type Coercion':            3,
-  'Loops':                    3,
-  'Functions':                3,
-  'Date':                     3,
-
-  // ── Rang 4 — Intermédiaire bas ───────────────────────────────
-  'String Methods':           4,
-  'Array Methods Basic':      4,
-  'Spread / Rest':            4,
-  'JSON':                     4,
-  'BigInt':                   4,
-  'Map':                      4,
-  'Set':                      4,
-
-  // ── Rang 5 — Intermédiaire milieu ────────────────────────────
-  'this':                     5,
-  'Scope':                    5,
-  'Destructuring':            5,
-  'Error Handling':           5,
-  'DOM & Events':             5,
-  'Intl':                     5,
-
-  // ── Rang 6 — Intermédiaire haut ──────────────────────────────
-  'Callbacks':                6,
-  'Closures':                 6,
-  'Higher Order Functions':   6,
-  'Array Methods Advanced':   6,
-  'Modules':                  6,
-  'Classes':                  6,
-  'Promises':                 6,
-  'async / await':            6,
-
-  // ── Rang 7 — Avancé bas ──────────────────────────────────────
-  'Prototypes':               7,
-  'Regular Expressions':      7,
-  'Recursion':                7,
-  'Iterators':                7,
-
-  // ── Rang 8 — Avancé milieu ───────────────────────────────────
-  'Generators':               8,
-  'Symbols':                  8,
-  'Event Loop':               8,
-  'Proxy / Reflect':          8,
-
-  // ── Rang 9 — Avancé haut ─────────────────────────────────────
-  'WeakMap / WeakSet':        9,
-  'Memory Management':        9,
-  'Advanced OOP':             9,
-  'Atomics':                  9,
-  'ArrayBuffer':              9,
-  'DisposableStack':          9,
-  'SharedArrayBuffer':        9,
-  'FinalizationRegistry':     9,
-
-  // ══════════════════════════════════════════════════════════════
-  //  CSS — 5 rangs (2 débutant / 2 intermédiaire / 1 avancé)
-  // ══════════════════════════════════════════════════════════════
-
-  // ── Rang 1 CSS — Débutant fondamental ────────────────────────
-  'Selectors':                        101,
-  'Box Model':                        101,
-  'Colors & Units':                   101,
-  'Typography':                       101,
-
-  // ── Rang 2 CSS — Débutant pratique ───────────────────────────
-  'Display':                          102,
-  'Positioning':                      102,
-  'Backgrounds':                      102,
-  'Borders':                          102,
-
-  // ── Rang 3 CSS — Intermédiaire ───────────────────────────────
-  'Flexbox':                          103,
-  'Grid':                             103,
-  'Media Queries':                    103,
-  'Custom Properties':                103,
-
-  // ── Rang 4 CSS — Intermédiaire avancé ────────────────────────
-  'Transitions':                      104,
-  'Animations':                       104,
-  'Transforms':                       104,
-  'Pseudo-classes & Pseudo-elements': 104,
-
-  // ── Rang 5 CSS — Avancé ──────────────────────────────────────
-  'CSS Functions':                    105,
-  'Cascade & Specificity':            105,
-  'At-rules':                         105,
-  'Filter & Blend Modes':             105,
-
-  // ══════════════════════════════════════════════════════════════
-  //  React — 6 rangs (réutilise JS rangs 1-2, puis 201-206)
-  //  Niveau : JS rangs 1-2 → 🟢 | rangs 201-204 → 🟡 | rangs 205-206 → 🔴
-  // ══════════════════════════════════════════════════════════════
-
-  // ── Rang 3 React — Débutant React (🟡 dans contexte React) ───
-  'JSX':                          201,
-  'Components':                   201,
-  'Props':                        201,
-  'Events':                       201,
-
-  // ── Rang 4 React — Intermédiaire React ───────────────────────
-  'State':                        202,
-  'Lists & Keys':                 202,
-  'Conditional Rendering':        202,
-  'Refs':                         202,
-
-  // ── Rang 5 React — Avancé bas ────────────────────────────────
-  'Hooks':                        205,
-  'Context':                      205,
-  'Reducers':                     205,
-  'Effects':                      205,
-
-  // ── Rang 6 React — Avancé haut ───────────────────────────────
-  'Custom Hooks':                 206,
-  'Performance':                  206,
-  'Suspense':                     206,
-  'Portals':                      206,
-  'Transitions (React)':          206,
-};
-
 function computeLevel(mandatory) {
   if (!mandatory || mandatory.length === 0) return 'beginner';
   // Accepte IDs numériques ou noms strings (compatibilité transition)
   const decoded = decodePrereqArr(mandatory);
-  const maxRank = Math.max(...decoded.map(p => PREREQ_RANKS[p] || 1));
+  const maxRank = Math.max(...decoded.map(prereqRank));
 
   // Rangs React (201-206) : 201-204 → intermédiaire | 205-206 → avancé
   if (maxRank >= 200) {
@@ -269,11 +32,6 @@ function computeLevel(mandatory) {
   if (maxRank >= 7) return 'advanced';
   if (maxRank >= 4) return 'intermediate';
   return 'beginner';
-}
-
-function _normalizeTitle(s) {
-  return (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
 // ── Dictionnaire FR→EN pour le matching des titres de sections ─────
@@ -367,7 +125,7 @@ const FR_EN_DICT = {
 // Matching FR→EN : trouve la clé EN la plus proche d'un titre FR
 // Retourne la meilleure clé EN, ou null si score insuffisant
 function matchFrTitle(frTitle, enKeys) {
-  const frNorm = _normalizeTitle(frTitle);
+  const frNorm = normalizeText(frTitle);
   const frWords = frNorm.split(' ').filter(w => w.length > 2);
   if (frWords.length === 0) return null;
 
@@ -375,7 +133,7 @@ function matchFrTitle(frTitle, enKeys) {
   let bestScore = 0;
 
   for (const enKey of enKeys) {
-    const enWords = new Set(_normalizeTitle(enKey).split(' '));
+    const enWords = new Set(normalizeText(enKey).split(' '));
     let score = 0;
     for (const fw of frWords) {
       const enEquiv = FR_EN_DICT[fw];
@@ -430,10 +188,10 @@ function lookupMapping(url, sectionTitle) {
     return undefined;
   }
 
-  const titleNorm = _normalizeTitle(sectionTitle);
+  const titleNorm = normalizeText(sectionTitle);
 
   for (const [key, mapping] of Object.entries(pageData.sections)) {
-    if (_normalizeTitle(key) === titleNorm) {
+    if (normalizeText(key) === titleNorm) {
       // Décoder les IDs → noms pour que content.js reçoive toujours des strings
       const decodedM = decodePrereqArr(mapping.prereqs.m);
       const decodedO = decodePrereqArr(mapping.prereqs.o);

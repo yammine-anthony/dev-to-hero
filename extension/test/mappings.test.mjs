@@ -1,6 +1,6 @@
 // Tests de mappings.js : c'est lui qui donne le niveau et les prérequis de
 // chaque section. Les données viennent de page-data.js, généré à l'avance.
-// Les deux fichiers sont des scripts de navigateur (constantes globales) : on
+// Ces fichiers sont des scripts de navigateur (constantes globales) : on
 // les exécute dans un bac à sable Node (module vm).
 // Lancement : node --test "extension/test/*.test.mjs"
 
@@ -13,7 +13,7 @@ const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf
 const sandbox = {};
 vm.createContext(sandbox);
 vm.runInContext(
-  `${read('page-data.js')}\n${read('mappings.js')}\n` +
+  `${read('page-data.js')}\n${read('prerequisites.js')}\n${read('utils.js')}\n${read('mappings.js')}\n` +
     'globalThis.lib = { PAGE_MAPPINGS, lookupMapping, computeLevel, decodePrereq };',
   sandbox,
 );

@@ -12,3 +12,15 @@ function escapeHtml(text) {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 }
+
+// Ramène un texte à une forme comparable : sans accents, en minuscules,
+// ponctuation remplacée par des espaces. « Paramètres ! » → « parametres ».
+function normalizeText(text) {
+  return (text || '')
+    .normalize('NFD') // sépare les lettres de leurs accents…
+    .replace(/[\u0300-\u036f]/g, '') // …puis retire les accents
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}

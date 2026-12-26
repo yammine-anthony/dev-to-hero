@@ -36,108 +36,6 @@ const DEVDOCS_STRINGS = {
   studyTitle:    'Study plan — ',
 };
 
-// ── URLs DevDocs pour chaque prérequis ───────────────────────────
-// Convertit le chemin MDN en URL DevDocs quand c'est possible,
-// sinon fallback MDN absolu
-const DEVDOCS_PREREQ_URLS = {
-  'variables':              '/javascript/statements/var',
-  'primitive types':        '/javascript/global_objects/string',
-  'operators':              '/javascript/operators/operator_precedence',
-  'conditions':             '/javascript/statements/if...else',
-  'conditions (if/else)':   '/javascript/statements/if...else',
-  'loops':                  '/javascript/statements/for',
-  'boucles':                '/javascript/statements/for',
-  'functions':              '/javascript/functions',
-  'fonctions':              '/javascript/functions',
-  'arrays':                 '/javascript/global_objects/array',
-  'tableaux':               '/javascript/global_objects/array',
-  'basic arrays':           '/javascript/global_objects/array',
-  'tableaux simples':       '/javascript/global_objects/array',
-  'basic objects':          '/javascript/global_objects/object',
-  'objets simples':         '/javascript/global_objects/object',
-  'template literals':      '/javascript/template_literals',
-  'type coercion':          '/javascript/global_objects/number',
-  'string methods':         '/javascript/global_objects/string',
-  'array methods basic':    '/javascript/global_objects/array',
-  'array methods advanced': '/javascript/global_objects/array',
-  'spread / rest':          '/javascript/operators/spread_syntax',
-  'json':                   '/javascript/global_objects/json',
-  'number':                 '/javascript/global_objects/number',
-  'math':                   '/javascript/global_objects/math',
-  'date':                   '/javascript/global_objects/date',
-  'bigint':                 '/javascript/global_objects/bigint',
-  'map':                    '/javascript/global_objects/map',
-  'set':                    '/javascript/global_objects/set',
-  'this':                   '/javascript/operators/this',
-  'scope':                  '/javascript/statements/let',
-  'destructuring':          '/javascript/operators/destructuring',
-  'error handling':         '/javascript/statements/try...catch',
-  'dom & events':           'https://developer.mozilla.org/docs/Web/API/Document_Object_Model',
-  'callbacks':              '/javascript/global_objects/function',
-  'closures':               'https://developer.mozilla.org/docs/Web/JavaScript/Closures',
-  'higher order functions': '/javascript/global_objects/function',
-  'classes':                '/javascript/classes',
-  'modules':                '/javascript/statements/import',
-  'promises':               '/javascript/global_objects/promise',
-  'async/await':            '/javascript/statements/async_function',
-  'prototypes':             '/javascript/global_objects/object/getprototypeof',
-  'regular expressions':    '/javascript/regular_expressions',
-  'recursion':              '/javascript/functions',
-  'iterators':              '/javascript/global_objects/iterator',
-  'generators':             '/javascript/global_objects/generator',
-  'symbols':                '/javascript/global_objects/symbol',
-  'event loop':             '/javascript/execution_model',
-  'proxy/reflect':          '/javascript/global_objects/proxy',
-  'weakmap/weakset':        '/javascript/global_objects/weakmap',
-  'memory management':      'https://developer.mozilla.org/docs/Web/JavaScript/Memory_management',
-  'advanced oop':           '/javascript/classes',
-  'atomics':                '/javascript/global_objects/atomics',
-  'arraybuffer':            '/javascript/global_objects/arraybuffer',
-  'sharedarraybuffer':      '/javascript/global_objects/sharedarraybuffer',
-  'intl':                   '/javascript/global_objects/intl',
-
-  // ── CSS — prérequis cliquables ───────────────────────────────
-  'selectors':                      '/css/css_selectors',
-  'box model':                      '/css/css_box_model',
-  'colors & units':                 '/css/css_colors',
-  'typography':                     '/css/font',
-  'display':                        '/css/display',
-  'positioning':                    '/css/position',
-  'backgrounds':                    '/css/background',
-  'borders':                        '/css/border',
-  'flexbox':                        '/css/css_flexible_box_layout',
-  'grid':                           '/css/css_grid_layout',
-  'media queries':                  '/css/css_media_queries',
-  'custom properties':              '/css/--*',
-  'transitions':                    '/css/css_transitions',
-  'animations':                     '/css/css_animations',
-  'transforms':                     '/css/css_transforms',
-  'pseudo-classes & pseudo-elements': '/css/pseudo-classes',
-  'css functions':                  '/css/css_values_and_units',
-  'cascade & specificity':          '/css/css_cascade',
-  'at-rules':                       '/css/css_syntax/at-rule',
-  'filter & blend modes':           '/css/css_filter_effects',
-
-  // ── React — prérequis cliquables ────────────────────────────
-  'jsx':                            '/react/learn/writing-markup-with-jsx',
-  'components':                     '/react/learn/your-first-component',
-  'props':                          '/react/learn/passing-props-to-a-component',
-  'events':                         '/react/learn/responding-to-events',
-  'state':                          '/react/learn/state-a-components-memory',
-  'lists & keys':                   '/react/learn/rendering-lists',
-  'conditional rendering':          '/react/learn/conditional-rendering',
-  'refs':                           '/react/reference/react/useref',
-  'hooks':                          '/react/reference/react/hooks',
-  'context':                        '/react/reference/react/createcontext',
-  'reducers':                       '/react/reference/react/usereducer',
-  'effects':                        '/react/reference/react/useeffect',
-  'custom hooks':                   '/react/learn/reusing-logic-with-custom-hooks',
-  'performance':                    '/react/reference/react/memo',
-  'suspense':                       '/react/reference/react/suspense',
-  'portals':                        '/react/reference/react-dom/createportal',
-  'transitions (react)':            '/react/reference/react/usetransition',
-};
-
 // ── Conversion URL DevDocs → chemin MDN ─────────────────────────
 function devdocsPathToMDN(ddPath) {
   // ── React ─────────────────────────────────────────────────────
@@ -238,9 +136,9 @@ function getMDNSections(ddPath) {
 }
 
 function getPrereqUrl(text) {
-  const key  = (text || '').toLowerCase().trim();
-  const path = DEVDOCS_PREREQ_URLS[key];
-  if (!path) return null;
+  const prereq = findPrerequisite(text);
+  if (!prereq || !prereq.devdocs) return null;
+  const path = prereq.devdocs;
   // Chemin relatif DevDocs ou URL absolue MDN (fallback)
   return path.startsWith('http') ? path : `https://devdocs.io${path}`;
 }
@@ -270,20 +168,6 @@ async function applyBadges() {
   // ── Essayer de récupérer les données MDN pour cette page ──
   const currentPath = window.location.pathname; // ex: /javascript/global_objects/array/map
   const mdnSections = getMDNSections(currentPath);
-
-  const RANKS = {
-    'Primitive Types':1,'Variables':1,
-    'Operators':2,'Conditions':2,'Arrays':2,'Basic Objects':2,'Number':2,'Math':2,
-    'Template Literals':3,'Type Coercion':3,'Loops':3,'Functions':3,'Date':3,
-    'String Methods':4,'Array Methods Basic':4,'Spread / Rest':4,'JSON':4,'BigInt':4,'Map':4,'Set':4,
-    'this':5,'Scope':5,'Destructuring':5,'Error Handling':5,'DOM & Events':5,'Intl':5,
-    'Callbacks':6,'Closures':6,'Higher Order Functions':6,'Array Methods Advanced':6,
-    'Modules':6,'Classes':6,'Promises':6,'async / await':6,
-    'Prototypes':7,'Regular Expressions':7,'Recursion':7,'Iterators':7,
-    'Generators':8,'Symbols':8,'Event Loop':8,'Proxy / Reflect':8,
-    'WeakMap / WeakSet':9,'Memory Management':9,'Advanced OOP':9,'Atomics':9,
-    'ArrayBuffer':9,'DisposableStack':9,'SharedArrayBuffer':9,'FinalizationRegistry':9,
-  };
 
   // Délégue à computeLevel (mappings.js) — gère JS (1-9), CSS (101-105), React (201-206)
   function prereqsToLevel(prereqs) {
@@ -334,8 +218,8 @@ async function applyBadges() {
         const [, data] = sectionData;
         level = prereqsToLevel(data.prereqs);
         prerequisite = {
-          mandatory: (data.prereqs?.m || []).map(p => typeof p === 'number' ? (PREREQ_IDS[p] || String(p)) : p),
-          optional:  (data.prereqs?.o || []).map(p => typeof p === 'number' ? (PREREQ_IDS[p] || String(p)) : p),
+          mandatory: (data.prereqs?.m || []).map(decodePrereq),
+          optional:  (data.prereqs?.o || []).map(decodePrereq),
         };
       }
 
@@ -348,8 +232,8 @@ async function applyBadges() {
         if (fallbackData) {
           level = prereqsToLevel(fallbackData.prereqs);
           prerequisite = {
-            mandatory: (fallbackData.prereqs?.m || []).map(p => typeof p === 'number' ? (PREREQ_IDS[p] || String(p)) : p),
-            optional:  (fallbackData.prereqs?.o || []).map(p => typeof p === 'number' ? (PREREQ_IDS[p] || String(p)) : p),
+            mandatory: (fallbackData.prereqs?.m || []).map(decodePrereq),
+            optional:  (fallbackData.prereqs?.o || []).map(decodePrereq),
           };
         }
       }
@@ -363,8 +247,8 @@ async function applyBadges() {
         const firstData = mdnSections.sections[firstKey];
         level = firstData.force ? firstData.force : prereqsToLevel(firstData.prereqs);
         prerequisite = {
-          mandatory: (firstData.prereqs?.m || []).map(p => typeof p === 'number' ? (PREREQ_IDS[p] || String(p)) : p),
-          optional:  (firstData.prereqs?.o || []).map(p => typeof p === 'number' ? (PREREQ_IDS[p] || String(p)) : p),
+          mandatory: (firstData.prereqs?.m || []).map(decodePrereq),
+          optional:  (firstData.prereqs?.o || []).map(decodePrereq),
         };
       }
     }
@@ -491,7 +375,7 @@ async function applyBadges() {
       const allItems = [
         ...prerequisite.mandatory.map(p => ({ text: p, required: true })),
         ...prerequisite.optional.map(p  => ({ text: p, required: false })),
-      ].sort((a, b) => (RANKS[a.text] || 99) - (RANKS[b.text] || 99));
+      ].sort((a, b) => prereqRank(a.text) - prereqRank(b.text));
 
       allItems.forEach((item, i) => {
         const key   = item.text.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
@@ -621,54 +505,11 @@ async function applyBadges() {
   // ════════════════════════════════════════════════
   //  CONSEIL DE LECTURE SUIVANTE
   // ════════════════════════════════════════════════
-  const PREREQ_CHAIN = [
-    { name: 'Variables',           path: '/javascript/statements/var' },
-    { name: 'Primitive Types',     path: '/javascript/global_objects/string' },
-    { name: 'Operators',           path: '/javascript/operators/operator_precedence' },
-    { name: 'Conditions',          path: '/javascript/statements/if...else' },
-    { name: 'Arrays',              path: '/javascript/global_objects/array' },
-    { name: 'Basic Objects',       path: '/javascript/global_objects/object' },
-    { name: 'Number',              path: '/javascript/global_objects/number' },
-    { name: 'Math',                path: '/javascript/global_objects/math' },
-    { name: 'Template Literals',   path: '/javascript/template_literals' },
-    { name: 'Type Coercion',       path: '/javascript/global_objects/number' },
-    { name: 'Loops',               path: '/javascript/statements/for' },
-    { name: 'Functions',           path: '/javascript/functions' },
-    { name: 'Date',                path: '/javascript/global_objects/date' },
-    { name: 'String Methods',      path: '/javascript/global_objects/string' },
-    { name: 'Array Methods Basic', path: '/javascript/global_objects/array' },
-    { name: 'Spread / Rest',       path: '/javascript/operators/spread_syntax' },
-    { name: 'JSON',                path: '/javascript/global_objects/json' },
-    { name: 'BigInt',              path: '/javascript/global_objects/bigint' },
-    { name: 'Map',                 path: '/javascript/global_objects/map' },
-    { name: 'Set',                 path: '/javascript/global_objects/set' },
-    { name: 'this',                path: '/javascript/operators/this' },
-    { name: 'Scope',               path: '/javascript/statements/let' },
-    { name: 'Destructuring',       path: '/javascript/operators/destructuring' },
-    { name: 'Error Handling',      path: '/javascript/statements/try...catch' },
-    { name: 'DOM & Events',        path: 'https://developer.mozilla.org/docs/Web/API/Document_Object_Model' },
-    { name: 'Intl',                path: '/javascript/global_objects/intl' },
-    { name: 'Callbacks',           path: '/javascript/global_objects/function' },
-    { name: 'Closures',            path: 'https://developer.mozilla.org/docs/Web/JavaScript/Closures' },
-    { name: 'Higher Order Functions', path: '/javascript/global_objects/function' },
-    { name: 'Array Methods Advanced', path: '/javascript/global_objects/array' },
-    { name: 'Modules',             path: '/javascript/statements/import' },
-    { name: 'Classes',             path: '/javascript/classes' },
-    { name: 'Promises',            path: '/javascript/global_objects/promise' },
-    { name: 'async / await',       path: '/javascript/statements/async_function' },
-    { name: 'Prototypes',          path: '/javascript/global_objects/object/getprototypeof' },
-    { name: 'Regular Expressions', path: '/javascript/regular_expressions' },
-    { name: 'Recursion',           path: '/javascript/functions' },
-    { name: 'Iterators',           path: '/javascript/global_objects/iterator' },
-    { name: 'Generators',          path: '/javascript/global_objects/generator' },
-    { name: 'Symbols',             path: '/javascript/global_objects/symbol' },
-    { name: 'Event Loop',          path: '/javascript/execution_model' },
-    { name: 'Proxy / Reflect',     path: '/javascript/global_objects/proxy' },
-    { name: 'WeakMap / WeakSet',   path: '/javascript/global_objects/weakmap' },
-    { name: 'Memory Management',   path: 'https://developer.mozilla.org/docs/Web/JavaScript/Memory_management' },
-  ];
+  // Parcours d'apprentissage, avec le lien DevDocs de chaque étape (prerequisites.js)
+  const PREREQ_CHAIN = JS_LEARNING_PATH
+    .filter((p) => p.devdocs)
+    .map((p) => ({ name: p.name, path: p.devdocs }));
 
-  const normKey = s => s.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
   const freshPrefs2 = await chrome.storage.local.get('masteredPrereqs');
   const masteredObj2 = freshPrefs2.masteredPrereqs || {};
   const mastered2 = new Set(Object.keys(masteredObj2).filter(k => masteredObj2[k] === 2));
@@ -678,9 +519,9 @@ async function applyBadges() {
     nextSuggestion = PREREQ_CHAIN[0];
   } else {
     let highestIdx = -1;
-    PREREQ_CHAIN.forEach((p, i) => { if (mastered2.has(normKey(p.name))) highestIdx = i; });
-    nextSuggestion = PREREQ_CHAIN.slice(highestIdx + 1).find(p => !mastered2.has(normKey(p.name)));
-    if (!nextSuggestion) nextSuggestion = PREREQ_CHAIN.find(p => !mastered2.has(normKey(p.name)));
+    PREREQ_CHAIN.forEach((p, i) => { if (mastered2.has(prereqStorageKey(p.name))) highestIdx = i; });
+    nextSuggestion = PREREQ_CHAIN.slice(highestIdx + 1).find(p => !mastered2.has(prereqStorageKey(p.name)));
+    if (!nextSuggestion) nextSuggestion = PREREQ_CHAIN.find(p => !mastered2.has(prereqStorageKey(p.name)));
   }
 
   // Ne pas suggérer la page courante
