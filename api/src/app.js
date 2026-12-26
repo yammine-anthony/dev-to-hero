@@ -8,7 +8,9 @@ import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler } from './middlewares/error.middleware.js';
 import { requireJsonForWrites } from './middlewares/security.middleware.js';
+import { manageArticlesRouter, publicArticlesRouter } from './routes/articles.routes.js';
 import { authRouter } from './routes/auth.routes.js';
+import { manageCategoriesRouter, publicCategoriesRouter } from './routes/categories.routes.js';
 import { healthRouter } from './routes/health.routes.js';
 
 export function createApp() {
@@ -26,6 +28,14 @@ export function createApp() {
 
   app.use('/health', healthRouter);
   app.use('/auth', authRouter);
+
+  // Lecture publique, sans compte.
+  app.use('/articles', publicArticlesRouter);
+  app.use('/categories', publicCategoriesRouter);
+
+  // Espace de gestion : authentification obligatoire.
+  app.use('/manage/articles', manageArticlesRouter);
+  app.use('/manage/categories', manageCategoriesRouter);
 
   app.use((req, res) => {
     res.status(404).json({ error: 'Ressource introuvable' });
