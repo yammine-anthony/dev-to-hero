@@ -179,143 +179,18 @@ async function _dthRun() {
 
   const filteredHeadings = [...headings];
 
-  // URLs MDN avec chemins relatifs — la langue est ajoutée dynamiquement
-  const PREREQ_PATHS = {
-
-    // ── Rang 1 — Fondations absolues ─────────────────────────────────────
-    'variables':              '/docs/Learn_web_development/Core/Scripting/Variables',
-    'variable':               '/docs/Learn_web_development/Core/Scripting/Variables',
-    'primitive types':        '/docs/Web/JavaScript/Guide/Data_structures#primitive_values',
-
-    // ── Rang 2 — Bases du langage ─────────────────────────────────────────
-    'operators':              '/docs/Web/JavaScript/Guide/Expressions_and_operators',
-    'comparison operators':   '/docs/Web/JavaScript/Guide/Expressions_and_operators',
-    'conditions':             '/docs/Learn_web_development/Core/Scripting/Conditionals',
-    'conditions (if/else)':   '/docs/Learn_web_development/Core/Scripting/Conditionals',
-    'arrays':                 '/docs/Learn_web_development/Core/Scripting/Arrays',
-    'tableaux':               '/docs/Learn_web_development/Core/Scripting/Arrays',
-    'basic arrays':           '/docs/Learn_web_development/Core/Scripting/Arrays',
-    'tableaux simples':       '/docs/Learn_web_development/Core/Scripting/Arrays',
-    'basic objects':          '/docs/Web/JavaScript/Guide/Working_with_objects',
-    'objets simples':         '/docs/Web/JavaScript/Guide/Working_with_objects',
-    'number':                 '/docs/Web/JavaScript/Reference/Global_Objects/Number',
-    'math':                   '/docs/Web/JavaScript/Reference/Global_Objects/Math',
-
-    // ── Rang 3 — Intermédiaire bas ────────────────────────────────────────
-    'template literals':      '/docs/Web/JavaScript/Reference/Template_literals',
-    'type coercion':          '/docs/Web/JavaScript/Guide/Data_structures#type_coercion',
-    'loops':                  '/docs/Learn_web_development/Core/Scripting/Loops',
-    'boucles':                '/docs/Learn_web_development/Core/Scripting/Loops',
-    'functions':              '/docs/Learn_web_development/Core/Scripting/Functions',
-    'fonctions':              '/docs/Learn_web_development/Core/Scripting/Functions',
-    'date':                   '/docs/Web/JavaScript/Reference/Global_Objects/Date',
-
-    // ── Rang 4 — Intermédiaire ────────────────────────────────────────────
-    'string methods':         '/docs/Web/JavaScript/Reference/Global_Objects/String',
-    'array methods basic':    '/docs/Web/JavaScript/Reference/Global_Objects/Array',
-    'spread / rest':          '/docs/Web/JavaScript/Reference/Operators/Spread_syntax',
-    'json':                   '/docs/Web/JavaScript/Reference/Global_Objects/JSON',
-    'bigint':                 '/docs/Web/JavaScript/Reference/Global_Objects/BigInt',
-    'map':                    '/docs/Web/JavaScript/Reference/Global_Objects/Map',
-    'set':                    '/docs/Web/JavaScript/Reference/Global_Objects/Set',
-
-    // ── Rang 5 — Intermédiaire haut ───────────────────────────────────────
-    'this':                   '/docs/Web/JavaScript/Reference/Operators/this',
-    'scope':                  '/docs/Web/JavaScript/Guide/Functions#function_scopes_and_closures',
-    'portée (scope)':         '/docs/Web/JavaScript/Guide/Functions#function_scopes_and_closures',
-    'destructuring':          '/docs/Web/JavaScript/Reference/Operators/Destructuring',
-    'error handling':         '/docs/Web/JavaScript/Guide/Control_flow_and_error_handling',
-    'error handling (try/catch)': '/docs/Web/JavaScript/Guide/Control_flow_and_error_handling',
-    "gestion d'erreurs (try/catch)": '/docs/Web/JavaScript/Guide/Control_flow_and_error_handling',
-    'dom & events':           '/docs/Learn_web_development/Core/Scripting/DOM_scripting',
-    'dom et événements':      '/docs/Learn_web_development/Core/Scripting/DOM_scripting',
-    'dom and events':         '/docs/Learn_web_development/Core/Scripting/DOM_scripting',
-    'intl':                   '/docs/Web/JavaScript/Reference/Global_Objects/Intl',
-
-    // ── Rang 6 — Avancé bas ───────────────────────────────────────────────
-    'callbacks':              '/docs/Learn_web_development/Extensions/Async_JS/Introducing',
-    'closures':               '/docs/Web/JavaScript/Guide/Closures',
-    'higher order functions': '/docs/Web/JavaScript/Guide/Functions',
-    'array methods advanced': '/docs/Web/JavaScript/Reference/Global_Objects/Array',
-    'modules':                '/docs/Web/JavaScript/Guide/Modules',
-    'modules (import/export)':'/docs/Web/JavaScript/Guide/Modules',
-    'javascript modules':     '/docs/Web/JavaScript/Guide/Modules',
-    'classes':                '/docs/Web/JavaScript/Guide/Using_classes',
-    'promises':               '/docs/Web/JavaScript/Guide/Using_promises',
-    'async / await':          '/docs/Web/JavaScript/Reference/Statements/async_function',
-    'advanced functional patterns': '/docs/Web/JavaScript/Guide/Functions',
-    'patterns fonctionnels avancés': '/docs/Web/JavaScript/Guide/Functions',
-
-    // ── Rang 7 — Avancé ───────────────────────────────────────────────────
-    'prototypes':             '/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain',
-    'prototype chain':        '/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain',
-    'chaîne de prototypes':   '/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain',
-    'regular expressions':    '/docs/Web/JavaScript/Guide/Regular_expressions',
-    'recursion':              '/docs/Web/JavaScript/Guide/Functions#recursion',
-    'iterators':              '/docs/Web/JavaScript/Guide/Iterators_and_generators',
-
-    // ── Rang 8 — Avancé haut ─────────────────────────────────────────────
-    'generators':             '/docs/Web/JavaScript/Guide/Iterators_and_generators',
-    'symbols':                '/docs/Web/JavaScript/Reference/Global_Objects/Symbol',
-    'event loop':             '/docs/Web/JavaScript/Event_loop',
-    'proxy / reflect':        '/docs/Web/JavaScript/Guide/Meta_programming',
-
-    // ── Rang 9 — Expert ───────────────────────────────────────────────────
-    'weakmap / weakset':      '/docs/Web/JavaScript/Reference/Global_Objects/WeakMap',
-    'memory management':      '/docs/Web/JavaScript/Guide/Memory_management',
-    'advanced oop':           '/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain',
-    'poo avancée':            '/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain',
-    'atomics':                '/docs/Web/JavaScript/Reference/Global_Objects/Atomics',
-    'arraybuffer':            '/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer',
-    'disposablestack':        '/docs/Web/JavaScript/Reference/Global_Objects/DisposableStack',
-    'sharedarraybuffer':      '/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer',
-    'finalizationregistry':   '/docs/Web/JavaScript/Reference/Global_Objects/FinalizationRegistry',
-  };
-
-  // Map des topics vers les URLs par site
-  const PREREQ_URLS_BY_SITE = {
-    'javascript.info': {
-      'variables':            'https://javascript.info/variables',
-      'variable':             'https://javascript.info/variables',
-      'conditions':           'https://javascript.info/ifelse',
-      'conditions (if/else)': 'https://javascript.info/ifelse',
-      'loops':                'https://javascript.info/while-for',
-      'boucles':              'https://javascript.info/while-for',
-      'functions':            'https://javascript.info/function-basics',
-      'fonctions':            'https://javascript.info/function-basics',
-      'arrays':               'https://javascript.info/array',
-      'tableaux':             'https://javascript.info/array',
-      'basic arrays':         'https://javascript.info/array',
-      'tableaux simples':     'https://javascript.info/array',
-      'objects':              'https://javascript.info/object',
-      'basic objects':        'https://javascript.info/object',
-      'callbacks':            'https://javascript.info/callbacks',
-      'closures':             'https://javascript.info/closure',
-      'classes':              'https://javascript.info/classes',
-      'promises':             'https://javascript.info/promise-basics',
-      'async / await':        'https://javascript.info/async-await',
-      'prototypes':           'https://javascript.info/prototype-inheritance',
-      'modules':              'https://javascript.info/modules-intro',
-      'scope':                'https://javascript.info/closure',
-      'generators':           'https://javascript.info/generators',
-    },
-  };
-
-  function getPrereqUrl(text) {
-    const key  = (text || '').toLowerCase().trim();
-    const host = window.location.hostname;
-
-    // Chercher d'abord dans les URLs spécifiques au site courant
-    for (const [domain, urls] of Object.entries(PREREQ_URLS_BY_SITE)) {
-      if (host.includes(domain) && urls[key]) return urls[key];
+  // Lien vers la page qui explique un prérequis : javascript.info quand on y
+  // est et que la page existe, sinon MDN dans la langue de la page visitée.
+  function getPrereqUrl(name) {
+    const prereq = findPrerequisite(name);
+    if (!prereq) return null;
+    if (window.location.hostname.includes('javascript.info') && prereq.jsinfo) {
+      return 'https://javascript.info' + prereq.jsinfo;
     }
-
-    // Fallback : MDN avec la bonne langue
-    const path = PREREQ_PATHS[key];
-    if (!path) return null;
+    if (!prereq.mdn) return null;
     const langMatch = window.location.pathname.match(/^\/([a-z]{2}(?:-[A-Z]{2})?)\/docs/);
     const lang = langMatch ? langMatch[1] : 'en-US';
-    return `https://developer.mozilla.org/${lang}${path}`;
+    return `https://developer.mozilla.org/${lang}${prereq.mdn}`;
   }
 
     const counts     = { beginner: 0, intermediate: 0, advanced: 0, unevaluated: 0 };
@@ -402,7 +277,8 @@ async function _dthRun() {
     // Sur les pages Reference : on exclut les H2 de navigation (constructor, instance methods, etc.)
     // Sur les pages Guide : ces H2 sont du vrai contenu pédagogique, on ne les exclut PAS
     if (heading.tagName === 'H2') {
-      const titleNormCheck = title.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      // Ponctuation gardée : « méthodes d'instance » ne correspond pas à « methodes d instance ».
+      const titleNormCheck = removeAccents(title);
       const isReferencePageCtx = window.location.pathname.includes('/Reference/');
       const EXCLUDED_H2S_REFERENCE = [
         // EN
@@ -443,10 +319,8 @@ async function _dthRun() {
 
 
     // Filtre par ID MDN — toutes les sections structurelles standard ont des IDs connus
-    // Normaliser l'ID aussi (MDN FR utilise des IDs avec accents)
-    const normalizeId = s => (s || '').normalize('NFD')
-      .replace(/[̀-ͯ]/g, '').toLowerCase();
-    const headingIdNorm = normalizeId(heading.id || '');
+    // Les ID de MDN en français contiennent des accents : on les retire.
+    const headingIdNorm = removeAccents(heading.id);
 
     const SKIP_IDS = [
       // Sections structurelles MDN standard EN
@@ -470,14 +344,7 @@ async function _dthRun() {
     if (SKIP_IDS.some(id => headingIdNorm === id || headingIdNorm.startsWith(id))) return;
 
     // Filtre par texte en backup
-    const titleNorm = (title || '')
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .replace(/[ ]/g, ' ')
-      .toLowerCase()
-      .replace(/[^a-z0-9 ]/g, ' ')
-      .replace(/ +/g, ' ')
-      .trim();
+    const titleNorm = normalizeText(title);
 
     // Exclure les H3 qui sont de simples labels d'exemples sans valeur pédagogique
     if (/^example\s*\d*$/.test(titleNorm) ||
@@ -526,9 +393,7 @@ async function _dthRun() {
       'constructeur', 'méthodes statiques', 'méthodes des instances',
       'propriétés des instances', 'propriétés statiques', 'voir aussi', 'résumé',
     ];
-    if (SKIP_EXACT.some(p =>
-      p.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/ +/g, ' ').trim() === titleNorm
-    )) return;
+    if (SKIP_EXACT.some(p => normalizeText(p) === titleNorm)) return;
     if (SKIP_PATTERNS.some(p => titleNorm.includes(p))) return;
 
     // Sur les pages Learn, les sections d'exercice n'ont pas de badge
@@ -720,10 +585,10 @@ async function _dthRun() {
 
       const sortedMandatory = prerequisite.mandatory
         .map(p => ({ text: p, required: true }))
-        .sort((a, b) => (PREREQ_RANKS[a.text] || 99) - (PREREQ_RANKS[b.text] || 99));
+        .sort((a, b) => prereqRank(a.text) - prereqRank(b.text));
       const sortedOptional = prerequisite.optional
         .map(p => ({ text: p, required: false }))
-        .sort((a, b) => (PREREQ_RANKS[a.text] || 99) - (PREREQ_RANKS[b.text] || 99));
+        .sort((a, b) => prereqRank(a.text) - prereqRank(b.text));
       const allItems = [...sortedMandatory, ...sortedOptional];
 
       allItems.forEach((item, i) => {
@@ -804,7 +669,7 @@ async function _dthRun() {
   const progressPct   = totalSections > 0 ? Math.round((readCount / totalSections) * 100) : 0;
 
   const missingPrereqs = [...allPrereqs]
-    .sort((a, b) => (PREREQ_RANKS[a] || 99) - (PREREQ_RANKS[b] || 99))
+    .sort((a, b) => prereqRank(a) - prereqRank(b))
     .filter(p => {
     const key = p.toLowerCase().replace(/\s+/g, '_');
     return !masteredPrereqs[key];
@@ -982,67 +847,8 @@ else          { article.prepend(banner); }
   // ════════════════════════════════════════════════
   if (SITE_CONFIG.showNextReading) {
 
-    // Chaîne des 9 rangs — dans l'ordre d'apprentissage recommandé
-    const PREREQ_CHAIN = [
-      // Rang 1
-      { name: 'Variables',          path: '/docs/Learn_web_development/Core/Scripting/Variables' },
-      { name: 'Primitive Types',    path: '/docs/Web/JavaScript/Guide/Data_structures#primitive_values' },
-      // Rang 2
-      { name: 'Operators',          path: '/docs/Web/JavaScript/Guide/Expressions_and_operators' },
-      { name: 'Conditions',         path: '/docs/Learn_web_development/Core/Scripting/Conditionals' },
-      { name: 'Arrays',             path: '/docs/Learn_web_development/Core/Scripting/Arrays' },
-      { name: 'Basic Objects',      path: '/docs/Web/JavaScript/Guide/Working_with_objects' },
-      { name: 'Number',             path: '/docs/Web/JavaScript/Reference/Global_Objects/Number' },
-      { name: 'Math',               path: '/docs/Web/JavaScript/Reference/Global_Objects/Math' },
-      // Rang 3
-      { name: 'Template Literals',  path: '/docs/Web/JavaScript/Reference/Template_literals' },
-      { name: 'Type Coercion',      path: '/docs/Web/JavaScript/Guide/Data_structures#type_coercion' },
-      { name: 'Loops',              path: '/docs/Learn_web_development/Core/Scripting/Loops' },
-      { name: 'Functions',          path: '/docs/Learn_web_development/Core/Scripting/Functions' },
-      { name: 'Date',               path: '/docs/Web/JavaScript/Reference/Global_Objects/Date' },
-      // Rang 4
-      { name: 'String Methods',     path: '/docs/Web/JavaScript/Reference/Global_Objects/String' },
-      { name: 'Array Methods Basic',path: '/docs/Web/JavaScript/Reference/Global_Objects/Array' },
-      { name: 'Spread / Rest',      path: '/docs/Web/JavaScript/Reference/Operators/Spread_syntax' },
-      { name: 'JSON',               path: '/docs/Web/JavaScript/Reference/Global_Objects/JSON' },
-      { name: 'BigInt',             path: '/docs/Web/JavaScript/Reference/Global_Objects/BigInt' },
-      { name: 'Map',                path: '/docs/Web/JavaScript/Reference/Global_Objects/Map' },
-      { name: 'Set',                path: '/docs/Web/JavaScript/Reference/Global_Objects/Set' },
-      // Rang 5
-      { name: 'this',               path: '/docs/Web/JavaScript/Reference/Operators/this' },
-      { name: 'Scope',              path: '/docs/Web/JavaScript/Guide/Functions' },
-      { name: 'Destructuring',      path: '/docs/Web/JavaScript/Reference/Operators/Destructuring' },
-      { name: 'Error Handling',     path: '/docs/Web/JavaScript/Guide/Control_flow_and_error_handling' },
-      { name: 'DOM & Events',       path: '/docs/Learn_web_development/Core/Scripting/DOM_scripting' },
-      { name: 'Intl',               path: '/docs/Web/JavaScript/Reference/Global_Objects/Intl' },
-      // Rang 6
-      { name: 'Callbacks',          path: '/docs/Learn_web_development/Extensions/Async_JS/Introducing' },
-      { name: 'Closures',           path: '/docs/Web/JavaScript/Guide/Closures' },
-      { name: 'Higher Order Functions', path: '/docs/Web/JavaScript/Guide/Functions' },
-      { name: 'Array Methods Advanced', path: '/docs/Web/JavaScript/Reference/Global_Objects/Array' },
-      { name: 'Modules',            path: '/docs/Web/JavaScript/Guide/Modules' },
-      { name: 'Classes',            path: '/docs/Web/JavaScript/Guide/Using_classes' },
-      { name: 'Promises',           path: '/docs/Web/JavaScript/Guide/Using_promises' },
-      { name: 'async / await',      path: '/docs/Web/JavaScript/Reference/Statements/async_function' },
-      // Rang 7
-      { name: 'Prototypes',         path: '/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain' },
-      { name: 'Regular Expressions',path: '/docs/Web/JavaScript/Guide/Regular_expressions' },
-      { name: 'Recursion',          path: '/docs/Web/JavaScript/Guide/Functions' },
-      { name: 'Iterators',          path: '/docs/Web/JavaScript/Guide/Iterators_and_generators' },
-      // Rang 8
-      { name: 'Generators',         path: '/docs/Web/JavaScript/Guide/Iterators_and_generators' },
-      { name: 'Symbols',            path: '/docs/Web/JavaScript/Reference/Global_Objects/Symbol' },
-      { name: 'Event Loop',         path: '/docs/Web/JavaScript/Event_loop' },
-      { name: 'Proxy / Reflect',    path: '/docs/Web/JavaScript/Guide/Meta_programming' },
-      // Rang 9
-      { name: 'WeakMap / WeakSet',  path: '/docs/Web/JavaScript/Reference/Global_Objects/WeakMap' },
-      { name: 'Memory Management',  path: '/docs/Web/JavaScript/Guide/Memory_management' },
-      { name: 'Advanced OOP',       path: '/docs/Web/JavaScript/Guide/Inheritance_and_the_prototype_chain' },
-      { name: 'Atomics',            path: '/docs/Web/JavaScript/Reference/Global_Objects/Atomics' },
-      { name: 'ArrayBuffer',        path: '/docs/Web/JavaScript/Reference/Global_Objects/ArrayBuffer' },
-      { name: 'SharedArrayBuffer',  path: '/docs/Web/JavaScript/Reference/Global_Objects/SharedArrayBuffer' },
-      { name: 'FinalizationRegistry',path: '/docs/Web/JavaScript/Reference/Global_Objects/FinalizationRegistry' },
-    ];
+    // Parcours d'apprentissage, avec le lien MDN de chaque étape (prerequisites.js)
+    const PREREQ_CHAIN = JS_LEARNING_PATH.map((p) => ({ name: p.name, path: p.mdn }));
 
     // Trouver le premier prérequis non maîtrisé dans la chaîne
     // Relire masteredPrereqs depuis le storage (objet { prereqKey: 1=abordé, 2=maîtrisé })
@@ -1059,7 +865,6 @@ else          { article.prepend(banner); }
 
     let suggestion = null;
 
-    const normalize = s => s.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '');
 
     // Cas : rien de maîtrisé → proposer Variables
     if (mastered.size === 0) {
@@ -1068,16 +873,16 @@ else          { article.prepend(banner); }
       // Trouver l'index le plus élevé d'un prérequis maîtrisé dans la chaîne
       let highestMasteredIdx = -1;
       PREREQ_CHAIN.forEach((p, i) => {
-        if (mastered.has(normalize(p.name))) highestMasteredIdx = i;
+        if (mastered.has(prereqStorageKey(p.name))) highestMasteredIdx = i;
       });
 
       // Chercher le premier non maîtrisé APRÈS la position la plus avancée
       suggestion = PREREQ_CHAIN.slice(highestMasteredIdx + 1)
-        .find(p => !mastered.has(normalize(p.name)));
+        .find(p => !mastered.has(prereqStorageKey(p.name)));
 
       // Fallback : si tout après est maîtrisé, chercher depuis le début
       if (!suggestion) {
-        suggestion = PREREQ_CHAIN.find(p => !mastered.has(normalize(p.name)));
+        suggestion = PREREQ_CHAIN.find(p => !mastered.has(prereqStorageKey(p.name)));
       }
     }
 

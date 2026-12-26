@@ -39,8 +39,9 @@
       ],
       "js": [
         "page-data.js",
-        "mappings.js",
+        "prerequisites.js",
         "utils.js",
+        "mappings.js",
         "sites.js",
         "content.js"
       ],
@@ -54,8 +55,9 @@
       ],
       "js": [
         "page-data.js",
-        "mappings.js",
+        "prerequisites.js",
         "utils.js",
+        "mappings.js",
         "sites.js",
         "content.js"
       ],
@@ -69,8 +71,9 @@
       ],
       "js": [
         "page-data.js",
-        "mappings.js",
+        "prerequisites.js",
         "utils.js",
+        "mappings.js",
         "devdocs.js"
       ],
       "css": [

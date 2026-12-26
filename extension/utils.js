@@ -12,3 +12,20 @@ function escapeHtml(text) {
     .replaceAll('"', '&quot;')
     .replaceAll("'", '&#39;');
 }
+
+// Retire les accents et passe en minuscules : « Paramètres » → « parametres ».
+function removeAccents(text) {
+  return (text || '')
+    .normalize('NFD') // sépare chaque lettre de son accent…
+    .replace(/[\u0300-\u036f]/g, '') // …puis supprime les accents
+    .toLowerCase();
+}
+
+// Ramène un titre à une forme comparable : sans accents, en minuscules,
+// ponctuation remplacée par des espaces. « Valeur de retour : » → « valeur de retour ».
+function normalizeText(text) {
+  return removeAccents(text)
+    .replace(/[^a-z0-9 ]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
