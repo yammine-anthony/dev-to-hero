@@ -285,12 +285,6 @@ async function applyBadges() {
     'ArrayBuffer':9,'DisposableStack':9,'SharedArrayBuffer':9,'FinalizationRegistry':9,
   };
 
-  function rankToLevel(maxRank) {
-    if (maxRank <= 2) return 'beginner';
-    if (maxRank <= 6) return 'intermediate';
-    return 'advanced';
-  }
-
   // Délégue à computeLevel (mappings.js) — gère JS (1-9), CSS (101-105), React (201-206)
   function prereqsToLevel(prereqs) {
     if (!prereqs || !prereqs.m || prereqs.m.length === 0) return 'beginner';

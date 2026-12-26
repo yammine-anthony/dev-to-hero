@@ -339,13 +339,6 @@ async function _dthRun() {
   // (sinon badges dupliqués via fallback, trompeurs pour l'utilisateur)
   const isJsInfoFr = hostname === 'fr.javascript.info';
   const pageKnown = !isJsInfoFr && Object.keys(PAGE_MAPPINGS).some(key => urlPathLower.includes(key.toLowerCase()));
-  console.log('[DTH-CHECK] url:', urlPath);
-  console.log('[DTH-CHECK] pageKnown:', pageKnown);
-  console.log('[DTH-CHECK] PAGE_MAPPINGS keys count:', Object.keys(PAGE_MAPPINGS).length);
-  if (!pageKnown) {
-    const matchTryCatch = Object.keys(PAGE_MAPPINGS).filter(k => k.toLowerCase().includes('try'));
-    console.log('[DTH-CHECK] try keys in mappings:', matchTryCatch);
-  }
   if (!pageKnown) {
     // Afficher une bannière discrète "page non encore analysée"
     const unknownBanner = document.createElement('div');
@@ -458,7 +451,6 @@ async function _dthRun() {
     }
 
     // Filtre par ID MDN — toutes les sections structurelles standard ont des IDs connus
-    const headingId = (heading.id || '').toLowerCase();
     // Normaliser l'ID aussi (MDN FR utilise des IDs avec accents)
     const normalizeId = s => (s || '').normalize('NFD')
       .replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -484,11 +476,6 @@ async function _dthRun() {
       'static_properties', 'inheritance', 'related_topics',
     ];
     if (SKIP_IDS.some(id => headingIdNorm === id || headingIdNorm.startsWith(id))) return;
-
-    // "Description" : ignorer seulement si le contenu est court (< 300 chars)
-    // Si c'est long, c'est du vrai contenu pédagogique
-    // Description toujours badgée — retrait du filtre sur la longueur
-    // if (headingIdNorm === 'description' && context.length < 200) return;
 
     // Filtre par texte en backup
     const titleNorm = (title || '')
