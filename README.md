@@ -28,6 +28,30 @@ docker compose exec api npm run migrate
 curl http://localhost:3000/health
 ```
 
+La base est publiée sur `127.0.0.1:5433`, pour ne pas entrer en conflit avec un PostgreSQL déjà installé sur la machine.
+
+## Tests
+
+| Commande | Ce qu'elle lance |
+|---|---|
+| `npm run lint` (dans `api/`) | ESLint, zéro avertissement toléré |
+| `npm run test:unit` (dans `api/`) | Tests unitaires seuls, sans base de données |
+| `npm test` (dans `api/`) | Tests unitaires et d'intégration, sur une base PostgreSQL de test |
+| `node --test "extension/test/*.test.mjs"` (à la racine) | Tests du classifieur de l'extension |
+
+Préparer la base de test une seule fois :
+
+```bash
+cd api
+cp .env.test.example .env.test   # puis adapter le mot de passe
+docker compose up -d db
+docker compose exec db psql -U devtohero -d devtohero -c "create database devtohero_test"
+```
+
+Les tests d'intégration suppriment et recréent le schéma : ils refusent de tourner sur une base dont le nom ne finit pas par `_test`.
+
+Le pipeline GitHub Actions (`.github/workflows/ci.yml`) lance le lint, puis les tests, puis `npm audit`, à chaque push et à chaque pull request. Une PR ne peut pas être fusionnée tant qu'il n'est pas vert.
+
 ## Conventions
 
 - `main` est protégée : toute modification passe par une pull request.
