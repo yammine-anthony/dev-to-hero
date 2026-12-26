@@ -20,6 +20,12 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({ error: 'JSON mal formé' });
   }
 
+  // Violation d'une contrainte d'unicité PostgreSQL (ex. : catégorie en double).
+  // Dernier rempart : le service vérifie d'abord, la base garantit.
+  if (err.code === '23505') {
+    return res.status(409).json({ error: 'Cette valeur est déjà utilisée' });
+  }
+
   if (err instanceof AppError) {
     return res.status(err.status).json({ error: err.message });
   }
