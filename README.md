@@ -11,7 +11,7 @@ avancé) et la liste des prérequis directement sur les pages de documentation
 
 | Dossier | Contenu | État |
 |---|---|---|
-| `extension/` | Extension Manifest V3, JavaScript sans framework ni dépendance. `extension/firefox/` contient le manifeste et le popup propres à Firefox. | En production (v2.1.0) |
+| `extension/` | Extension Manifest V3, JavaScript sans framework ni dépendance. `extension/firefox/` contient le manifeste et le popup propres à Firefox. | v2.1.0 en production ; v2.2.0 (permissions réduites) soumise aux stores |
 | `site/` | Site vitrine et blog, pages statiques hébergées sur Netlify | En production, migration vers l'API en cours |
 | `api/` | API Node.js / Express en couches et PostgreSQL | En développement |
 | `docs/adr/` | Décisions d'architecture (Architecture Decision Records) | — |
