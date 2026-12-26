@@ -2,7 +2,8 @@
 
 import { z } from 'zod';
 
-export const loginSchema = z.object({
+// Schéma strict, comme ceux des articles : un champ inattendu (ex. : role) est refusé.
+export const loginSchema = z.strictObject({
   email: z.email('E-mail invalide').max(254),
   // Pas de règle de longueur minimale ici : on ne donne aucun indice sur
   // le mot de passe attendu. La borne haute évite d'envoyer à bcrypt
