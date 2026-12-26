@@ -1,17 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Dev to Hero",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Color-codes JS docs by difficulty. 100% free, no account, no AI — runs entirely in your browser.",
   "permissions": [
-    "storage",
-    "tabs"
+    "storage"
   ],
   "host_permissions": [
     "https://developer.mozilla.org/*",
     "https://*.javascript.info/*",
-    "https://devdocs.io/*",
-    "https://react.dev/*"
+    "https://devdocs.io/*"
   ],
   "action": {
     "default_popup": "popup.firefox.html",
@@ -53,21 +51,6 @@
     {
       "matches": [
         "https://*.javascript.info/*"
-      ],
-      "js": [
-        "page-data.js",
-        "mappings.js",
-        "classifier.js",
-        "sites.js",
-        "content.js"
-      ],
-      "css": [
-        "styles.css"
-      ]
-    },
-    {
-      "matches": [
-        "https://react.dev/*"
       ],
       "js": [
         "page-data.js",

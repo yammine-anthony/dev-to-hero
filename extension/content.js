@@ -4,7 +4,7 @@ async function _dthRun() {
   const prefs = await chrome.storage.local.get(['enabled', 'showBeginner', 'showIntermediate', 'showAdvanced', 'showUnevaluated', 'masteredPrereqs', 'readSections', 'userVotes']);
   if (prefs.enabled === false) return;
 
-  // ── Attendre le rendu JS si nécessaire (SPA comme react.dev) ──
+  // ── Attendre le rendu JS si nécessaire (DevDocs, fr.javascript.info) ──
   if (SITE_CONFIG.waitForContent) {
     await new Promise(resolve => {
       // Attendre les headings dans le conteneur article, pas dans la sidebar
@@ -21,7 +21,7 @@ async function _dthRun() {
       obs.observe(document.body, { childList: true, subtree: true });
       setTimeout(() => { obs.disconnect(); resolve(); }, 5000);
     });
-    // Délai supplémentaire pour laisser React finir le rendu complet
+    // Délai supplémentaire pour laisser la page finir son rendu
     await new Promise(r => setTimeout(r, 800));
   }
 
@@ -328,18 +328,12 @@ async function _dthRun() {
 
   // Normaliser l'URL selon le site
   let urlNorm;
-  if (hostname === 'react.dev') {
-    // react.dev : /reference/react/useState → /docs/react/reference/react/usestate
-    // La casse camelCase est normalisée en minuscules pour le lookup
-    urlNorm = '/docs/react' + urlPath.toLowerCase();
-  } else {
-    // MDN : supprimer préfixe langue + normaliser CSS
-    urlNorm = urlPath
-      .replace(/^\/[a-z]{2}(-[A-Z]{2})?\//, '/')
-      .replace(/\/docs\/Web\/CSS\/Reference\/Properties\//i, '/docs/Web/CSS/')
-      .replace(/\/docs\/Web\/CSS\/Reference\//i, '/docs/Web/CSS/')
-      .replace(/\/docs\/Web\/CSS\/Guides\/([^/]+)/i, (_, n) => '/docs/Web/CSS/CSS_' + n.toLowerCase());
-  }
+  // MDN : supprimer préfixe langue + normaliser CSS
+  urlNorm = urlPath
+    .replace(/^\/[a-z]{2}(-[A-Z]{2})?\//, '/')
+    .replace(/\/docs\/Web\/CSS\/Reference\/Properties\//i, '/docs/Web/CSS/')
+    .replace(/\/docs\/Web\/CSS\/Reference\//i, '/docs/Web/CSS/')
+    .replace(/\/docs\/Web\/CSS\/Guides\/([^/]+)/i, (_, n) => '/docs/Web/CSS/CSS_' + n.toLowerCase());
   const urlPathLower = urlNorm.toLowerCase();
   // fr.javascript.info : matching de section FR non implémenté → ne pas afficher de badges
   // (sinon badges dupliqués via fallback, trompeurs pour l'utilisateur)
@@ -1187,26 +1181,3 @@ else          { article.prepend(banner); }
 
 // ── Appel initial ──
 _dthRun();
-
-// ── react.dev : SPA — réinjecter les badges à chaque navigation ──
-if (window.location.hostname === 'react.dev') {
-  let _dthLastPath = window.location.pathname;
-  let _dthTimer = null;
-
-  const _dthObserver = new MutationObserver(() => {
-    const newPath = window.location.pathname;
-    if (newPath !== _dthLastPath) {
-      _dthLastPath = newPath;
-      clearTimeout(_dthTimer);
-      _dthTimer = setTimeout(() => {
-        document.querySelectorAll(
-          '.mdn-level-badge, .mdn-prereq, .mdn-banner, .mdn-read-btn, ' +
-          '.mdn-vote-btn, .mdn-next-reading, .mdn-unknown-page'
-        ).forEach(el => el.remove());
-        _dthRun();
-      }, 800);
-    }
-  });
-
-  _dthObserver.observe(document.body, { childList: true, subtree: true });
-}
