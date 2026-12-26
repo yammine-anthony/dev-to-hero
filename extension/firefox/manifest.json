@@ -40,6 +40,7 @@
       "js": [
         "page-data.js",
         "mappings.js",
+        "utils.js",
         "sites.js",
         "content.js"
       ],
@@ -54,6 +55,7 @@
       "js": [
         "page-data.js",
         "mappings.js",
+        "utils.js",
         "sites.js",
         "content.js"
       ],
@@ -68,6 +70,7 @@
       "js": [
         "page-data.js",
         "mappings.js",
+        "utils.js",
         "devdocs.js"
       ],
       "css": [

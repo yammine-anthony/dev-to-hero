@@ -441,14 +441,6 @@ async function _dthRun() {
     }
 
 
-    // Cas spécial : section "Comments" de javascript.info (commentaires utilisateurs)
-    // On détecte via la position dans la page — c'est toujours la dernière section
-    const titleClean = title.replace(/[^ -]/g, '').trim().toLowerCase();
-    if (titleClean === 'comments' && SITE_CONFIG.name === 'javascript.info') {
-      // Vérifier si c'est bien la section utilisateur : elle contient "read this before commenting"
-      const fullContext = heading.parentElement?.textContent?.toLowerCase() || '';
-      if (fullContext.includes('read this before') || fullContext.includes('submit a github') || context.length < 50) return;
-    }
 
     // Filtre par ID MDN — toutes les sections structurelles standard ont des IDs connus
     // Normaliser l'ID aussi (MDN FR utilise des IDs avec accents)
@@ -732,7 +724,7 @@ async function _dthRun() {
       const sortedOptional = prerequisite.optional
         .map(p => ({ text: p, required: false }))
         .sort((a, b) => (PREREQ_RANKS[a.text] || 99) - (PREREQ_RANKS[b.text] || 99));
-      allItems = [...sortedMandatory, ...sortedOptional];
+      const allItems = [...sortedMandatory, ...sortedOptional];
 
       allItems.forEach((item, i) => {
         const key   = item.text.toLowerCase().replace(/\s+/g, '_');
@@ -866,7 +858,8 @@ else          { article.prepend(banner); }
     const mp    = fresh.masteredPrereqs || {};
     const rs    = fresh.readSections    || {};
 
-    const pageTitle = document.title.replace(' | MDN', '').trim();
+    const rawPageTitle = document.title.replace(' | MDN', '').trim();
+    const pageTitle = escapeHtml(rawPageTitle);
     const readNow   = studyItems.filter(i => rs[i.titleKey]).length;
     const pctNow    = totalSections > 0 ? Math.round((readNow / totalSections) * 100) : 0;
 
@@ -898,7 +891,7 @@ else          { article.prepend(banner); }
               const suffix = st === 2 ? ' ✓' : st === 1 ? ' 👁' : '';
               const strike = st === 2 ? 'text-decoration:line-through;' : '';
               const fw = st === 1 ? 'font-weight:bold;' : '';
-              return `<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;font-size:11px;background:${bg};color:${cl};border:1px solid ${bd};${strike}${fw}">★ ${p}${suffix}</span>`;
+              return `<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;font-size:11px;background:${bg};color:${cl};border:1px solid ${bd};${strike}${fw}">★ ${escapeHtml(p)}${suffix}</span>`;
             }),
             ...(item.prerequisite.optional || []).map(p => {
               const k = p.toLowerCase().replace(/\s+/g, '_');
@@ -909,7 +902,7 @@ else          { article.prepend(banner); }
               const suffix = st === 2 ? ' ✓' : st === 1 ? ' 👁' : '';
               const strike = st === 2 ? 'text-decoration:line-through;' : '';
               const fw = st === 1 ? 'font-weight:bold;' : '';
-              return `<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;font-size:11px;background:${bg};color:${cl};border:1px solid ${bd};${strike}${fw}">○ ${p}${suffix}</span>`;
+              return `<span style="display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:10px;font-size:11px;background:${bg};color:${cl};border:1px solid ${bd};${strike}${fw}">○ ${escapeHtml(p)}${suffix}</span>`;
             }),
           ];
           if (allP.length > 0) {
@@ -920,7 +913,7 @@ else          { article.prepend(banner); }
           <div style="background:white;border-radius:8px;padding:12px 16px;margin-bottom:8px;border-left:4px solid ${cfg.border};box-shadow:0 1px 4px rgba(0,0,0,.07)">
             <div style="display:flex;align-items:center;gap:10px">
               <span style="font-size:18px">${isRead ? '✅' : '⬜'}</span>
-              <span style="font-weight:600;color:#1a1a2e;font-size:14px">${item.title}</span>
+              <span style="font-weight:600;color:#1a1a2e;font-size:14px">${escapeHtml(item.title)}</span>
             </div>
             ${prereqHTML}
           </div>`;
@@ -979,7 +972,7 @@ else          { article.prepend(banner); }
     const url  = URL.createObjectURL(blob);
     const a    = document.createElement('a');
     a.href     = url;
-    a.download = `plan-etude-${pageTitle.replace(/\s+/g, '-').toLowerCase()}.html`;
+    a.download = `plan-etude-${rawPageTitle.replace(/\s+/g, '-').toLowerCase()}.html`;
     a.click();
     URL.revokeObjectURL(url);
   });
