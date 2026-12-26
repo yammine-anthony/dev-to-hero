@@ -39,8 +39,11 @@
         "page-data.js",
         "prerequisites.js",
         "utils.js",
+        "strings.js",
+        "ui.js",
         "mappings.js",
         "sites.js",
+        "study-plan.js",
         "content.js"
       ],
       "css": [
@@ -55,8 +58,11 @@
         "page-data.js",
         "prerequisites.js",
         "utils.js",
+        "strings.js",
+        "ui.js",
         "mappings.js",
         "sites.js",
+        "study-plan.js",
         "content.js"
       ],
       "css": [
@@ -71,6 +77,8 @@
         "page-data.js",
         "prerequisites.js",
         "utils.js",
+        "strings.js",
+        "ui.js",
         "mappings.js",
         "devdocs.js"
       ],
