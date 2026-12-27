@@ -457,6 +457,8 @@ function onPreferencesChanged(changes, S) {
       button.classList.remove('mdn-vote-btn-done');
       button.textContent = S.voteLabel;
       button.title = S.voteWrong;
+      button.setAttribute('aria-label', S.voteWrong);
+      button.disabled = false;
     });
   }
 }
