@@ -5,7 +5,7 @@
   "description": "API de la plateforme devtohero.com : Express en couches et PostgreSQL",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
     "start": "node src/server.js",
