@@ -1,0 +1,20 @@
+/* Polices hébergées sur le site, au lieu de Google Fonts : la page s'affiche
+   plus vite, et le navigateur du visiteur ne contacte plus les serveurs de Google.
+   Syne et DM Sans sont sous licence SIL Open Font License 1.1.
+   Ce sont des polices variables : un seul fichier couvre toutes les graisses. */
+
+@font-face {
+  font-family: 'Syne';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('/fonts/syne.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url('/fonts/dm-sans.woff2') format('woff2');
+}
