@@ -14,6 +14,7 @@ avancé) et la liste des prérequis directement sur les pages de documentation
 | `extension/` | Extension Manifest V3, JavaScript sans framework ni dépendance. `extension/firefox/` contient le manifeste et le popup propres à Firefox. | v2.1.0 en production ; v2.2.0 (permissions réduites) soumise aux stores |
 | `site/` | Site vitrine et blog, pages statiques hébergées sur Netlify, qui appellent l'API | En production (blog encore sur Supabase jusqu'à la mise en ligne de l'API) |
 | `api/` | API Node.js / Express en couches et PostgreSQL | En développement |
+| `extension/scripts/` | Scripts qui ont construit les données de niveau (`page-data.js`), et leur limite | Historique, non publiés dans le paquet |
 | `docs/adr/` | Décisions d'architecture (Architecture Decision Records) | — |
 
 ## Lancer l'API en local
@@ -37,7 +38,7 @@ La base est publiée sur `127.0.0.1:5433`, pour ne pas entrer en conflit avec un
 | `npm run lint` (dans `api/`) | ESLint, zéro avertissement toléré |
 | `npm run test:unit` (dans `api/`) | Tests unitaires seuls, sans base de données |
 | `npm test` (dans `api/`) | Tests unitaires et d'intégration, sur une base PostgreSQL de test |
-| `node --test "extension/test/*.test.mjs"` (à la racine) | Tests du classifieur de l'extension |
+| `node --test "extension/test/*.test.mjs"` (à la racine) | Tests de l'extension (manifeste, recherche des sections, prérequis, interface) |
 
 Préparer la base de test une seule fois :
 
