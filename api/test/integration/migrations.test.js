@@ -88,7 +88,9 @@ describe('contraintes du schéma', () => {
       `insert into articles (author_id, title, slug, content) values ($1, 'Titre', 'restrict', 'x')`,
       [rows[0].id],
     );
-    await assert.rejects(pool.query('delete from users where id = $1', [rows[0].id]), { code: '23503' });
+    // 23001 = restrict_violation : depuis PostgreSQL 18, une clé étrangère
+    // "on delete restrict" renvoie ce code (avant : 23503, foreign_key_violation).
+    await assert.rejects(pool.query('delete from users where id = $1', [rows[0].id]), { code: '23001' });
   });
 
   test('un statut hors de la liste est refusé', async () => {
