@@ -15,21 +15,16 @@ async function loadPost() {
     return;
   }
 
-  const { data, error } = await db
-    .from('blog_posts')
-    .select('title, content, published_at')
-    .eq('slug', slug)
-    .eq('published', true)
-    .maybeSingle();
-
-  if (error) {
-    console.error(error);
-    showError('Could not load this post. Please try again later.');
-    return;
-  }
-
-  if (!data) {
-    showError('Post not found.');
+  let data;
+  try {
+    data = await api('GET', '/articles/' + encodeURIComponent(slug));
+  } catch (error) {
+    if (error.status === 404) {
+      showError('Post not found.');
+    } else {
+      console.error(error);
+      showError('Could not load this post. Please try again later.');
+    }
     return;
   }
 

@@ -1,11 +1,11 @@
-// Page /admin : connexion + gestion des articles
+// Page /admin : connexion et gestion des articles.
 //
 // Deux rôles :
-//  - admin  : voit, modifie et supprime tous les articles
-//  - author : crée et modifie seulement ses propres articles
+//  - ADMIN  : voit, modifie, publie et supprime tous les articles ;
+//  - AUTEUR : crée ses articles, modifie et supprime ses brouillons, les soumet à relecture.
 //
-// Les vrais droits sont dans les règles RLS de Supabase.
-// Ici on cache juste les boutons qui ne servent à rien, ce n'est pas de la sécurité.
+// Les vrais droits sont vérifiés par l'API (src/policies/articles.policy.js).
+// Ici, on cache seulement les boutons qui ne serviraient à rien : ce n'est pas de la sécurité.
 
 // ── Éléments de la page ──
 const loginSection = document.getElementById('login-section');
@@ -16,31 +16,52 @@ const roleLabel = document.getElementById('role-label');
 const logoutBtn = document.getElementById('logout-btn');
 const newPostBtn = document.getElementById('new-post-btn');
 const postsList = document.getElementById('posts-list');
+const listMessage = document.getElementById('list-message');
 
 const editorSection = document.getElementById('editor-section');
 const editorTitle = document.getElementById('editor-title');
 const postForm = document.getElementById('post-form');
 const titleInput = document.getElementById('title');
-const slugInput = document.getElementById('slug');
 const excerptInput = document.getElementById('excerpt');
 const contentInput = document.getElementById('content');
-const publishedInput = document.getElementById('published');
 const cancelBtn = document.getElementById('cancel-btn');
 const formMessage = document.getElementById('form-message');
 
 // ── État de la page ──
 let currentUser = null;
-let currentRole = null;
-let editingId = null;          // id de l'article en cours de modification (null = nouvel article)
-let editingPublishedAt = null; // date de publication déjà enregistrée (si elle existe)
+let editingId = null; // id de l'article en cours de modification (null = nouvel article)
 
-// ── Démarrage ──
+const STATUS_LABELS = { BROUILLON: 'Draft', RELECTURE: 'In review', PUBLIE: 'Published' };
+
+// Changements de statut proposés à chaque rôle (même matrice que l'API).
+const STATUS_ACTIONS = {
+  AUTEUR: {
+    BROUILLON: [{ to: 'RELECTURE', label: 'Submit for review' }],
+    RELECTURE: [{ to: 'BROUILLON', label: 'Withdraw' }],
+    PUBLIE: [],
+  },
+  ADMIN: {
+    BROUILLON: [{ to: 'RELECTURE', label: 'Submit for review' }, { to: 'PUBLIE', label: 'Publish' }],
+    RELECTURE: [{ to: 'BROUILLON', label: 'Send back to draft' }, { to: 'PUBLIE', label: 'Publish' }],
+    PUBLIE: [{ to: 'BROUILLON', label: 'Unpublish' }],
+  },
+};
+
+function isAdmin() {
+  return currentUser.role === 'ADMIN';
+}
+
+// Un auteur ne modifie et ne supprime que ses brouillons ; l'admin, tout.
+function canEditOrDelete(post) {
+  return isAdmin() || post.status === 'BROUILLON';
+}
+
+// ── Démarrage : la session est-elle encore valide ? ──
 async function init() {
-  // Si l'utilisateur s'est déjà connecté, Supabase retrouve sa session
-  const { data } = await db.auth.getSession();
-  if (data.session) {
-    await showAdmin(data.session.user);
-  } else {
+  try {
+    const data = await api('GET', '/auth/me');
+    showAdmin(data.user);
+  } catch (error) {
     showLogin();
   }
 }
@@ -50,26 +71,9 @@ function showLogin() {
   adminSection.hidden = true;
 }
 
-async function showAdmin(user) {
-  // On récupère le rôle. La RLS ne renvoie que la ligne de l'utilisateur connecté.
-  const { data, error } = await db
-    .from('blog_user_roles')
-    .select('role')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (error || !data) {
-    // Connecté, mais sans rôle sur le blog : on le déconnecte
-    await db.auth.signOut();
-    showLogin();
-    loginError.textContent = 'This account has no access to the blog admin.';
-    return;
-  }
-
+function showAdmin(user) {
   currentUser = user;
-  currentRole = data.role;
-  roleLabel.textContent = 'Signed in as ' + user.email + ' (' + currentRole + ')';
-
+  roleLabel.textContent = 'Signed in as ' + user.pseudo + ' (' + user.role + ')';
   loginSection.hidden = true;
   adminSection.hidden = false;
   editorSection.hidden = true;
@@ -84,59 +88,59 @@ loginForm.addEventListener('submit', async function (event) {
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    loginError.textContent = 'Wrong email or password.';
-    return;
+  try {
+    const data = await api('POST', '/auth/login', { email: email, password: password });
+    document.getElementById('password').value = '';
+    showAdmin(data.user);
+  } catch (error) {
+    if (error.status === 429) {
+      loginError.textContent = 'Too many attempts. Please try again in 15 minutes.';
+    } else {
+      loginError.textContent = 'Wrong email or password.';
+    }
   }
-
-  document.getElementById('password').value = '';
-  await showAdmin(data.user);
 });
 
 logoutBtn.addEventListener('click', async function () {
-  await db.auth.signOut();
+  await api('POST', '/auth/logout');
   currentUser = null;
-  currentRole = null;
   resetForm();
   showLogin();
 });
 
 // ── Liste des articles ──
+// L'API ne renvoie à un auteur que ses propres articles.
 async function loadPosts() {
-  postsList.textContent = 'Loading...';
-
-  let query = db
-    .from('blog_posts')
-    .select('id, title, slug, published, author_id, created_at')
-    .order('created_at', { ascending: false });
-
-  // Un author ne voit que ses articles dans la liste (l'admin voit tout)
-  if (currentRole !== 'admin') {
-    query = query.eq('author_id', currentUser.id);
-  }
-
-  const { data, error } = await query;
-
-  if (error) {
-    console.error(error);
-    postsList.textContent = 'Could not load the posts.';
-    return;
-  }
-
   postsList.textContent = '';
-  if (data.length === 0) {
-    postsList.textContent = 'No posts yet.';
+  listMessage.textContent = 'Loading...';
+
+  let data;
+  try {
+    data = await api('GET', '/manage/articles');
+  } catch (error) {
+    console.error(error);
+    listMessage.textContent = 'Could not load the posts.';
     return;
   }
 
-  data.forEach(function (post) {
+  if (data.items.length === 0) {
+    listMessage.textContent = 'No posts yet.';
+    return;
+  }
+
+  listMessage.textContent = '';
+  data.items.forEach(function (post) {
     postsList.appendChild(createRow(post));
   });
+}
+
+function createButton(label, className, onClick) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.textContent = label;
+  button.addEventListener('click', onClick);
+  return button;
 }
 
 function createRow(post) {
@@ -148,44 +152,53 @@ function createRow(post) {
   title.textContent = post.title;
 
   const badge = document.createElement('span');
-  badge.className = 'badge ' + (post.published ? 'published' : 'draft');
-  badge.textContent = post.published ? 'Published' : 'Draft';
+  badge.className = 'badge status-' + post.status.toLowerCase();
+  badge.textContent = STATUS_LABELS[post.status];
   title.appendChild(badge);
 
   const actions = document.createElement('div');
   actions.className = 'row-actions';
 
-  if (post.published) {
+  if (post.status === 'PUBLIE') {
     const viewLink = document.createElement('a');
     viewLink.href = '/post?slug=' + encodeURIComponent(post.slug);
     viewLink.textContent = 'View';
     viewLink.className = 'btn btn-secondary';
-    viewLink.style.textDecoration = 'none';
     actions.appendChild(viewLink);
   }
 
-  const editBtn = document.createElement('button');
-  editBtn.className = 'btn btn-secondary';
-  editBtn.textContent = 'Edit';
-  editBtn.addEventListener('click', function () {
-    startEdit(post.id);
-  });
-  actions.appendChild(editBtn);
+  if (canEditOrDelete(post)) {
+    actions.appendChild(createButton('Edit', 'btn btn-secondary', function () {
+      startEdit(post.id);
+    }));
+  }
 
-  // Seul l'admin peut supprimer (la RLS le vérifie aussi côté base)
-  if (currentRole === 'admin') {
-    const deleteBtn = document.createElement('button');
-    deleteBtn.className = 'btn btn-danger';
-    deleteBtn.textContent = 'Delete';
-    deleteBtn.addEventListener('click', function () {
+  STATUS_ACTIONS[currentUser.role][post.status].forEach(function (action) {
+    actions.appendChild(createButton(action.label, 'btn btn-secondary', function () {
+      changeStatus(post.id, action.to);
+    }));
+  });
+
+  if (canEditOrDelete(post)) {
+    actions.appendChild(createButton('Delete', 'btn btn-danger', function () {
       deletePost(post.id, post.title);
-    });
-    actions.appendChild(deleteBtn);
+    }));
   }
 
   row.appendChild(title);
   row.appendChild(actions);
   return row;
+}
+
+async function changeStatus(id, status) {
+  listMessage.textContent = '';
+  try {
+    await api('POST', '/manage/articles/' + id + '/status', { status: status });
+  } catch (error) {
+    listMessage.textContent = error.message;
+    return;
+  }
+  loadPosts();
 }
 
 // ── Formulaire ──
@@ -203,33 +216,24 @@ cancelBtn.addEventListener('click', function () {
 function resetForm() {
   postForm.reset();
   editingId = null;
-  editingPublishedAt = null;
   formMessage.textContent = '';
   editorSection.hidden = true;
 }
 
 async function startEdit(id) {
-  // On recharge l'article complet (la liste ne contient pas le contenu)
-  const { data, error } = await db
-    .from('blog_posts')
-    .select('*')
-    .eq('id', id)
-    .single();
-
-  if (error) {
-    console.error(error);
-    alert('Could not load this post.');
+  // On recharge l'article complet : la liste ne contient pas le contenu.
+  let post;
+  try {
+    post = await api('GET', '/manage/articles/' + id);
+  } catch (error) {
+    listMessage.textContent = 'Could not load this post.';
     return;
   }
 
-  editingId = data.id;
-  editingPublishedAt = data.published_at;
-
-  titleInput.value = data.title;
-  slugInput.value = data.slug;
-  excerptInput.value = data.excerpt || '';
-  contentInput.value = data.content;
-  publishedInput.checked = data.published;
+  editingId = post.id;
+  titleInput.value = post.title;
+  excerptInput.value = post.excerpt || '';
+  contentInput.value = post.content;
 
   editorTitle.textContent = 'Edit post';
   formMessage.textContent = '';
@@ -241,47 +245,26 @@ postForm.addEventListener('submit', async function (event) {
   event.preventDefault();
   formMessage.textContent = '';
 
-  const title = titleInput.value.trim();
-  let slug = slugInput.value.trim();
-  if (slug === '') {
-    slug = slugify(title);
+  // Le slug est fabriqué par l'API à partir du titre, et le statut ne se
+  // change que par les boutons de la liste : le formulaire n'envoie que le texte.
+  let excerpt = excerptInput.value.trim();
+  if (excerpt === '') {
+    excerpt = null;
   }
-
-  if (title === '' || slug === '') {
-    formMessage.textContent = 'The title is required.';
-    return;
-  }
-
   const post = {
-    title: title,
-    slug: slug,
-    excerpt: excerptInput.value.trim(),
+    title: titleInput.value.trim(),
+    excerpt: excerpt,
     content: contentInput.value,
-    published: publishedInput.checked,
-    updated_at: new Date().toISOString()
   };
 
-  // La date de publication est fixée la première fois qu'on publie l'article
-  if (post.published && !editingPublishedAt) {
-    post.published_at = new Date().toISOString();
-  }
-
-  let result;
-  if (editingId) {
-    result = await db.from('blog_posts').update(post).eq('id', editingId);
-  } else {
-    post.author_id = currentUser.id;
-    result = await db.from('blog_posts').insert(post);
-  }
-
-  if (result.error) {
-    console.error(result.error);
-    if (result.error.code === '23505') {
-      // 23505 = valeur déjà utilisée dans une colonne unique (ici le slug)
-      formMessage.textContent = 'This slug is already used by another post.';
+  try {
+    if (editingId) {
+      await api('PATCH', '/manage/articles/' + editingId, post);
     } else {
-      formMessage.textContent = 'Could not save the post: ' + result.error.message;
+      await api('POST', '/manage/articles', post);
     }
+  } catch (error) {
+    formMessage.textContent = error.message;
     return;
   }
 
@@ -296,14 +279,12 @@ async function deletePost(id, title) {
     return;
   }
 
-  const { error } = await db.from('blog_posts').delete().eq('id', id);
-
-  if (error) {
-    console.error(error);
-    alert('Could not delete this post.');
+  try {
+    await api('DELETE', '/manage/articles/' + id);
+  } catch (error) {
+    listMessage.textContent = error.message;
     return;
   }
-
   loadPosts();
 }
 
