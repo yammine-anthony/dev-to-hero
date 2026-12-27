@@ -4,26 +4,24 @@ const postsEl = document.getElementById('posts');
 const messageEl = document.getElementById('message');
 
 async function loadPosts() {
-  // La RLS ne laisse passer que les articles publiés pour les visiteurs
-  const { data, error } = await db
-    .from('blog_posts')
-    .select('title, slug, excerpt, published_at')
-    .eq('published', true)
-    .order('published_at', { ascending: false });
-
-  if (error) {
+  // L'API ne renvoie que les articles publiés, du plus récent au plus ancien.
+  let data;
+  try {
+    data = await api('GET', '/articles');
+  } catch (error) {
     console.error(error);
     messageEl.textContent = 'Could not load the posts. Please try again later.';
     return;
   }
 
-  if (data.length === 0) {
+  const posts = data.items;
+  if (posts.length === 0) {
     messageEl.textContent = 'No posts yet. Come back soon!';
     return;
   }
 
   messageEl.textContent = '';
-  data.forEach(function (post) {
+  posts.forEach(function (post) {
     postsEl.appendChild(createPostCard(post));
   });
 }

@@ -12,13 +12,3 @@ function formatDate(isoString) {
     day: 'numeric'
   });
 }
-
-// Transforme un titre en slug pour l'URL : "My first post!" -> "my-first-post"
-function slugify(text) {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') // enlève les accents
-    .replace(/[^a-z0-9]+/g, '-')      // tout ce qui n'est pas lettre ou chiffre devient un tiret
-    .replace(/^-+|-+$/g, '');         // enlève les tirets au début et à la fin
-}

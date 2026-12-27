@@ -6,7 +6,8 @@
   <!-- page privée : on demande aux moteurs de recherche de ne pas l'indexer -->
   <meta name="robots" content="noindex, nofollow">
   <title>Blog admin — Dev to Hero</title>
-  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta name="description" content="Dev to Hero blog admin: sign in to write and publish posts.">
+  <link rel="icon" href="/favicon-64.png" type="image/png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -16,7 +17,7 @@
 
   <nav>
     <a href="/" class="nav-logo">
-      <img src="/icon_full.png" alt="Dev to Hero">
+      <img src="/logo-64.webp" alt="" width="32" height="32">
       Dev to Hero
     </a>
     <div class="nav-links">
@@ -54,6 +55,7 @@
         </div>
       </div>
 
+      <p id="list-message" class="message" role="status"></p>
       <div id="posts-list"></div>
 
       <!-- FORMULAIRE D'ARTICLE -->
@@ -63,21 +65,12 @@
           <label for="title">Title</label>
           <input type="text" id="title" required>
 
-          <label for="slug">Slug (used in the URL)</label>
-          <input type="text" id="slug">
-          <p class="hint">Leave empty to generate it from the title.</p>
-
           <label for="excerpt">Short summary</label>
           <input type="text" id="excerpt">
 
           <label for="content">Content</label>
           <textarea id="content" required></textarea>
           <p class="hint">Plain text. Leave a blank line between paragraphs.</p>
-
-          <div class="checkbox-line">
-            <input type="checkbox" id="published">
-            <label for="published">Published</label>
-          </div>
 
           <div class="form-actions">
             <button type="submit" class="btn">Save</button>
@@ -91,8 +84,7 @@
 
   <footer>© 2026 Dev to Hero. All rights reserved.</footer>
 
-  <script src="/js/supabase.js"></script>
-  <script src="/js/supabase-client.js"></script>
+  <script src="/js/api.js"></script>
   <script src="/js/utils.js"></script>
   <script src="/js/admin.js"></script>
 </body>
