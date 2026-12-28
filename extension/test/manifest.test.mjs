@@ -68,3 +68,9 @@ test('le popup reconnaît exactement les sites couverts', () => {
   const sites = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
   assert.deepEqual(sites, ['developer.mozilla.org', 'javascript.info', 'devdocs.io'].sort());
 });
+
+test('Firefox déclare ne collecter aucune donnée', () => {
+  // Tout reste dans chrome.storage.local : rien n'est envoyé hors du navigateur.
+  const { data_collection_permissions } = manifests.firefox.browser_specific_settings.gecko;
+  assert.deepEqual(data_collection_permissions, { required: ['none'] });
+});
