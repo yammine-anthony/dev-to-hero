@@ -78,6 +78,28 @@
    BATCH 2 — Profil apprenant
    ══════════════════════════════════════════ */
 
+/* ── Boutons de l'extension : de vrais <button>, qui gardent l'apparence
+   des pastilles. On efface d'abord le style par défaut du navigateur. ── */
+.prereq-chip, .mdn-read-btn, .mdn-vote-btn, .mdn-vote-option, .mdn-vote-cancel {
+  font-family: inherit;
+  line-height: inherit;
+  appearance: none;
+}
+.mdn-vote-option, .mdn-vote-cancel {
+  display: block;
+  width: 100%;
+  border: none;
+  background: white;
+  text-align: left;
+}
+.mdn-vote-cancel { text-align: center; }
+/* Contour visible quand on navigue au clavier (et seulement dans ce cas). */
+.prereq-chip:focus-visible, .mdn-read-btn:focus-visible, .mdn-vote-btn:focus-visible,
+.mdn-vote-option:focus-visible, .mdn-vote-cancel:focus-visible {
+  outline: 2px solid #3a4080;
+  outline-offset: 1px;
+}
+
 /* ── Chips de prérequis cliquables ── */
 .prereq-chip {
   display: inline-block;
